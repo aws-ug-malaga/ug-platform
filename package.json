@@ -3,6 +3,7 @@
   "private": true,
   "description": "Digital stamp passport for AWS User Groups. Join with a QR code, collect stamps with NFC tags. Made by AWS User Group Málaga.",
   "license": "Apache-2.0",
+  "author": "Fer (https://github.com/makinaone)",
   "workspaces": ["packages/*", "backend", "app", "admin"],
   "engines": { "node": ">=22" },
   "scripts": {
