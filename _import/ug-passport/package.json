@@ -1,0 +1,16 @@
+{
+  "name": "ug-passport",
+  "private": true,
+  "description": "Digital stamp passport for AWS User Groups. Join with a QR code, collect stamps with NFC tags. Made by AWS User Group Málaga.",
+  "license": "Apache-2.0",
+  "author": "Fer (https://github.com/makinaone)",
+  "workspaces": ["packages/*", "backend", "app", "admin"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "deploy": "npm run build -w app -w admin && npm run deploy -w backend",
+    "destroy": "npm run destroy -w backend"
+  }
+}

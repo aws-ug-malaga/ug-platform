@@ -1,0 +1,29 @@
+{
+  "locale": "es",
+  "group": "AWS USER GROUP MÁLAGA",
+  "groupShort": "AWS UG MÁLAGA",
+  "point": { "singular": "espeto", "plural": "espetos" },
+  "slots": 7,
+  "prizeSlots": [4, 7],
+  "year": 2027,
+  "yearColor": "O",
+  "mascot": { "spec": "art/sprites.json", "sprite": "boqui", "scale": 4, "outline": "F" },
+  "clouds": true,
+  "stamp": { "style": "skewer", "item": { "spec": "art/sprites.json", "sprite": "sardina" }, "count": 4 },
+  "texts": {
+    "slogan": "SÉ COMO BOQUI",
+    "steps": [
+      ["VEN A LOS EVENTOS", "DEL {GROUPSHORT}..."],
+      ["...O PARTICIPA EN UNA", "ACTIVIDAD ESPECIAL."],
+      ["PEGA TU {POINT} EN", "UNA CASILLA LIBRE."],
+      ["ALGUNAS CASILLAS", "ESCONDEN PREMIO."]
+    ],
+    "backNote": [
+      "CADA EVENTO O ACTIVIDAD",
+      "ESPECIAL SUMA UN {POINT}.",
+      "VÁLIDO HASTA EL 31/12/{YEAR}.",
+      "ENSEÑA EL PASAPORTE PARA",
+      "RECLAMAR TU PREMIO."
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+cdk.out/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+# Local runtime config generated after deploy
+app/public/config.json
+admin/public/config.json
+__pycache__/

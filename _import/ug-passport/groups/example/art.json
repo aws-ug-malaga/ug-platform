@@ -1,0 +1,14 @@
+{
+  "locale": "en",
+  "group": "EXAMPLE AWS USER GROUP",
+  "groupShort": "EXAMPLE UG",
+  "point": { "singular": "stamp", "plural": "stamps" },
+  "slots": 6,
+  "prizeSlots": [3, 6],
+  "year": 2027,
+  "yearColor": "#FF9900",
+  "colors": { "cover": "#0F172A", "coverMuted": "#94A3B8", "rule": "#334155", "accent": "#38BDF8", "paperInk": "#0F172A", "paperMuted": "#CBD5E1", "slotNumber": "#E2E8F0" },
+  "mascot": { "spec": "art/mascot.json", "sprite": "base", "outline": "#FFFFFF" },
+  "stamp": { "style": "badge", "image": { "spec": "art/mascot.json", "sprite": "base" } },
+  "texts": { "slogan": "HEAD IN THE CLOUD" }
+}

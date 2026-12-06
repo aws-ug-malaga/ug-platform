@@ -1,0 +1,51 @@
+{
+ "name": "passport-art built-in sprites",
+ "palette": {
+  "K": "#121820",
+  "N": "#222B3C",
+  "G": "#C8D2DC",
+  "W": "#F2F5F8",
+  "P": "#F08C8C",
+  "B": "#9CC4E4",
+  "O": "#F0960A",
+  "Y": "#F8C848",
+  "R": "#E84850",
+  "L": "#9C8CF0",
+  "C": "#D2DAE2",
+  "T": "#C48C50",
+  "D": "#7A5028",
+  "S": "#788CA0",
+  "A": "#D2A05A",
+  "F": "#FFFFFF",
+  "E": "#5A6473"
+ },
+ "sprites": {
+  "gift": [
+   "..R...R..",
+   "...R.R...",
+   "KKKKKKKKK",
+   "KYYYRYYYK",
+   "KKKKKKKKK",
+   ".KYYRYYK.",
+   ".KYYRYYK.",
+   ".KYYRYYK.",
+   ".KKKKKKK."
+  ],
+  "cloud": [
+   ".......FFF......",
+   "..FFF.FFFFF.....",
+   ".FFFFFFFFFFFFFF.",
+   "FFFFFFFFFFFFFFFF",
+   "BBBBBBBBBBBBBBBB"
+  ],
+  "flame": [
+   "...R....",
+   "..RR..R.",
+   ".RYR.RR.",
+   ".RYYRYR.",
+   "RYYYYYYR",
+   "RYYFYYYR",
+   ".RYYYYR."
+  ]
+ }
+}

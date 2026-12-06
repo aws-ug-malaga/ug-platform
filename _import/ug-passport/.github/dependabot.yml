@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      aws-sdk:
+        patterns: ["@aws-sdk/*"]
+      aws-cdk:
+        patterns: ["aws-cdk", "aws-cdk-lib", "constructs"]
+      react:
+        patterns: ["react", "react-dom", "@types/react*"]
+      amplify:
+        patterns: ["aws-amplify", "@aws-amplify/*"]
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
