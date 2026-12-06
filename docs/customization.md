@@ -21,6 +21,7 @@ autocomplete it.
 | 10 slots, prizes at 5 and 10 | `passport.slots`, `passport.prizeSlots` |
 | What the prizes are | **Admin panel**, when creating the passport. Never in `group.json`: it is public. |
 | A new stamp design each year | Upload it to `assets/` and set it per passport (`stampImage`) |
+| Passport and sticker art (any point name, picture, mascot, texts) | `groups/<group>/art.json` + `tools/passport-art`. See `.claude/skills/passport-art/SKILL.md`. |
 | The 3D passport in the app | `theme.passportCover` (outside spread: back cover left, front cover right), `theme.passportInterior` (inside spread) and `theme.passportLayout` (slot boxes in % of the spread). Without images the app draws a plain passport in your colours. Per-passport designs: admin panel. |
 | Join QR valid for a whole weekend | `passport.joinLinkDays: 3` |
 | English UI | `locale: "en"` |

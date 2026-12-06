@@ -1,3 +1,4 @@
+import { config } from '@ug-passport/web-common';
 import { PassportShelf, type MyPassport } from './Home';
 
 /** Fake data to try the 3D passport locally: npm run dev -w app, then /demo. Dev builds only. */
@@ -51,10 +52,24 @@ const passports: MyPassport[] = [
 ];
 
 export function Demo() {
+  // Use this group's slots and prizes so the demo matches its printed layout.
+  const { slots, prizeSlots } = config().group.passport;
+  const list = passports.map((p) => {
+    const stamps = p.stamps.slice(0, slots);
+    // Prizes this demo member has unlocked: the last one is still pending, older ones delivered.
+    const won = prizeSlots.filter((s) => s <= stamps.length);
+    const prizes = won.map((slot, i) => ({
+      slot,
+      status: (i === won.length - 1 && p.prizes.some((x) => x.status === 'pending') ? 'pending' : 'delivered') as
+        | 'pending'
+        | 'delivered',
+    }));
+    return { ...p, slots, prizeSlots, total: stamps.length, stamps, prizes };
+  });
   return (
     <>
       <p className="notice">Demo</p>
-      <PassportShelf passports={passports} />
+      <PassportShelf passports={list} />
     </>
   );
 }

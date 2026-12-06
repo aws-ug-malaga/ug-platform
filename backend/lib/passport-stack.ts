@@ -227,7 +227,7 @@ function handler(event) {
       new s3deploy.BucketDeployment(this, 'DeployGroupAssets', {
         destinationBucket: siteBucket,
         destinationKeyPrefix: 'group-assets/',
-        sources: [s3deploy.Source.asset(assetsDir, { exclude: ['fuente/**', '*.py'] })],
+        sources: [s3deploy.Source.asset(assetsDir, { exclude: ['*_layout.json'] })],
       });
     }
 

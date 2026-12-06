@@ -1,4 +1,6 @@
-"""Mini motor pixel art: lienzo en rejilla + fuente bitmap 5x7 con tildes."""
+"""Tiny pixel-art engine: a grid canvas and a 5x7 bitmap font with Spanish accents.
+
+Colours can be a PAL key ('O'), a hex string ('#F0960A') or an RGB tuple."""
 from PIL import Image, ImageDraw
 
 PAL = {
@@ -71,8 +73,18 @@ FONT = {
  '_': [".....",".....",".....",".....",".....",".....","#####"],
  '/': ["....#","....#","...#.","..#..",".#...","#....","#...."],
  '#': [".#.#.",".#.#.","#####",".#.#.","#####",".#.#.",".#.#."],
+ "'": ["#","#",".",".",".",".","."],
+ '"': ["#.#","#.#","...","...","...","...","..."],
+ '(': [".#","#.","#.","#.","#.","#.",".#"],
+ ')': ["#.",".#",".#",".#",".#",".#","#."],
+ '+': [".....","..#..","..#..","#####","..#..","..#..","....."],
+ '&': [".##..","#..#.","#.#..",".#...","#.#.#","#..#.",".##.#"],
+ '@': [".###.","#...#","#.###","#.#.#","#.###","#....",".###."],
+ '%': ["##..#","##.#.","...#.","..#..",".#...",".#.##","#..##"],
 }
-ACC = {'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U'}
+ACC = {'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'À': 'A', 'È': 'E', 'Ò': 'O'}
+UMLAUT = {'Ü': 'U', 'Ï': 'I'}
+TILDE_UMLAUT = [".#.#.", "....."]
 TILDE_ACUTE = ["...#.", "..#.."]
 TILDE_N = [".#.#.", "#.#.."]
 
@@ -84,11 +96,30 @@ def glyph(ch):
         base = FONT[ACC[ch]]
         w = len(base[0])
         return [r[:w] for r in TILDE_ACUTE] + base
+    if ch in UMLAUT:
+        base = FONT[UMLAUT[ch]]
+        w = len(base[0])
+        return [r[:w] for r in TILDE_UMLAUT] + base
     if ch == 'Ñ':
         return TILDE_N + FONT['N']
     base = FONT.get(ch, FONT['?'])
     w = len(base[0])
     return ['.' * w, '.' * w] + base
+
+
+def unsupported(s):
+    """Characters the font can't draw (they would come out as '?')."""
+    ok = set(FONT) | set(ACC) | set(UMLAUT) | {'Ñ'}
+    return sorted({c for c in s.upper() if c not in ok})
+
+
+def col(c):
+    """PAL key, '#RRGGBB' or (r, g, b) -> (r, g, b)."""
+    if isinstance(c, tuple):
+        return c
+    if isinstance(c, str) and c.startswith('#') and len(c) == 7:
+        return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    return PAL[c]
 
 
 def text_width(s, sp=1):
@@ -102,14 +133,12 @@ class Canvas:
         self.d = ImageDraw.Draw(self.img)
 
     def px(self, x, y, c):
-        if isinstance(c, str):
-            c = PAL[c]
+        c = col(c)
         u = self.u
         self.d.rectangle([x * u, y * u, (x + 1) * u - 1, (y + 1) * u - 1], fill=c)
 
     def rect(self, x, y, w, h, c):
-        if isinstance(c, str):
-            c = PAL[c]
+        c = col(c)
         u = self.u
         self.d.rectangle([x * u, y * u, (x + w) * u - 1, (y + h) * u - 1], fill=c)
 
@@ -126,6 +155,14 @@ class Canvas:
             self.rect(x + w - 1, y + j, 1, min(on, h - j), c)
 
     def sprite(self, x, y, rows, s=1, flip=False):
+        """rows: list of strings of PAL keys, or a Sprite grid (lists of RGB tuples / None)."""
+        if rows and not isinstance(rows[0], str):
+            for j, r in enumerate(rows):
+                r = r[::-1] if flip else r
+                for i, c in enumerate(r):
+                    if c is not None:
+                        self.rect(x + i * s, y + j * s, s, s, c)
+            return
         for j, r in enumerate(rows):
             if flip:
                 r = r[::-1]
@@ -136,7 +173,7 @@ class Canvas:
                             self.px(x + i * s + a, y + j * s + b, ch)
 
     def text(self, x, y, s, c, scale=1, sp=1):
-        """y = parte superior de la zona de tilde (alto total 9*scale)."""
+        """y = top of the accent area (total height 9*scale)."""
         cx = x
         for ch in s:
             g = glyph(ch)
@@ -153,7 +190,7 @@ class Canvas:
         return w
 
     def outline(self, color, dist=2, inner_bg=(255, 255, 255)):
-        """Linea de troquel (1 px) a 'dist' px de la silueta, estilo de los stickers de Boqui."""
+        """1-cell die-cut line 'dist' cells away from the shape, like the ug-mascot stickers."""
         from PIL import ImageFilter
         small = self.img.resize((self.w, self.h), Image.NEAREST)
         mask = Image.new('L', small.size, 0)

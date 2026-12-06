@@ -4,6 +4,8 @@ import { keys } from './keys.js';
 export interface ClaimInput {
   table: string;
   userId: string;
+  /** Shown to organisers in the pending prizes list */
+  userEmail?: string;
   passportId: string;
   eventId: string;
   eventName: string;
@@ -69,6 +71,7 @@ export function planClaim(i: ClaimInput): ClaimPlan {
           ...keys.prizeIndex(i.passportId, 'pending', i.now),
           type: 'prize',
           userId: i.userId,
+          userEmail: i.userEmail,
           passportId: i.passportId,
           slot: prizeSlot,
           status: 'pending',

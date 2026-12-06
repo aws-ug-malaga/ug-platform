@@ -49,3 +49,11 @@ describe('isWindowOpen', () => {
     expect(isWindowOpen(ev, new Date())).toBe(false);
   });
 });
+
+describe('prize owner', () => {
+  it('stores the member email on the prize so organisers know who to give it to', () => {
+    const plan = planClaim({ ...base, userEmail: 'ana@example.com', currentTotal: 6 });
+    expect(plan.prizeSlot).toBe(7);
+    expect(plan.transaction.TransactItems![2]!.Put!.Item).toMatchObject({ userEmail: 'ana@example.com' });
+  });
+});

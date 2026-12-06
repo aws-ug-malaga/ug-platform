@@ -18,6 +18,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install -r tools/passport-art/requirements.txt
+      - run: python3 tools/passport-art/test_art.py
       - run: npm run typecheck
       - run: npm test
       - run: npm run build -w app -w admin

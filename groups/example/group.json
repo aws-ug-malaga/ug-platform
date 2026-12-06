@@ -6,8 +6,19 @@
   "locale": "en",
   "website": "https://example.com",
   "contactEmail": "organisers@example.com",
-  "stamp": { "singular": "stamp", "plural": "stamps", "emoji": "⭐" },
-  "passport": { "slots": 6, "prizeSlots": [3, 6], "joinLinkDays": 1 },
+  "stamp": {
+    "singular": "stamp",
+    "plural": "stamps",
+    "emoji": "⭐"
+  },
+  "passport": {
+    "slots": 6,
+    "prizeSlots": [
+      3,
+      6
+    ],
+    "joinLinkDays": 1
+  },
   "theme": {
     "colors": {
       "background": "#0F172A",
@@ -18,9 +29,54 @@
     },
     "font": "system-ui, sans-serif",
     "logo": "logo.svg",
-    "stampImage": "stamp.svg"
+    "stampImage": "stamp_2027.png",
+    "passportCover": "passport_2027_exterior.png",
+    "passportInterior": "passport_2027_interior.png",
+    "passportLayout": {
+      "aspect": 1.419,
+      "slots": [
+        [
+          7.02,
+          17.87,
+          16.22,
+          32.3
+        ],
+        [
+          26.63,
+          17.87,
+          16.22,
+          32.3
+        ],
+        [
+          7.02,
+          54.3,
+          16.22,
+          32.3
+        ],
+        [
+          26.63,
+          54.3,
+          16.22,
+          32.3
+        ],
+        [
+          57.14,
+          17.87,
+          16.22,
+          32.3
+        ],
+        [
+          76.76,
+          17.87,
+          16.22,
+          32.3
+        ]
+      ]
+    }
   },
-  "auth": { "google": false },
+  "auth": {
+    "google": false
+  },
   "aws": {
     "region": "eu-west-1",
     "budgetUsdPerMonth": 10,

@@ -1,0 +1,35 @@
+{
+  "name": "Nimbus",
+  "slug": "nimbus",
+  "tagline": "Example mascot for the neutral example group. Replace it with yours (see https://github.com/hugojm/ug-mascot).",
+  "palette": {
+    "K": "#0F172A",
+    "W": "#F8FAFC",
+    "S": "#CBD5E1",
+    "P": "#FDA4AF",
+    "O": "#FF9900"
+  },
+  "sprites": {
+    "base": [
+      "......KKKK..........",
+      ".....KWWWWK.KKK.....",
+      "...KKWWWWWWKWWWK....",
+      "..KWWWWWWWWWWWWWKK..",
+      ".KWWWWKWWWWWKWWWWWK.",
+      ".KWWWWKWWWWWKWWWWWK.",
+      "KWWPWWWWWKKWWWWPWWWK",
+      "KWWWWWWWWWWWWWWWWWSK",
+      ".KSWWWWWWWWWWWWWSSK.",
+      "..KKKKKKKKKKKKKKKK.."
+    ],
+    "star": [
+      "....O....",
+      "...OOO...",
+      "OOOOOOOOO",
+      ".OOOOOOO.",
+      "..OOOOO..",
+      ".OOO.OOO.",
+      ".OO...OO."
+    ]
+  }
+}

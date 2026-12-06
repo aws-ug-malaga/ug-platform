@@ -2,7 +2,7 @@ import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
 import { BatchWriteCommand, GetCommand, PutCommand, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { planClaim } from '../claim.js';
 import { ddb, env, tokenKey } from '../aws.js';
-import { fail, json, parseBody, userId, type ApiEvent, type ApiResult } from '../http.js';
+import { fail, json, parseBody, userEmail, userId, type ApiEvent, type ApiResult } from '../http.js';
 import { isWindowOpen, keys, type EventItem, type PassportItem } from '../keys.js';
 import { verifyToken } from '../tokens.js';
 
@@ -92,6 +92,7 @@ async function join(event: ApiEvent): Promise<ApiResult> {
           ...keys.enrollmentIndex(passportId, user),
           type: 'enrollment',
           passportId,
+          userEmail: userEmail(event),
           total: 0,
           joinedAt: now,
         },
@@ -136,6 +137,7 @@ async function claim(event: ApiEvent): Promise<ApiResult> {
     const plan = planClaim({
       table: env.table,
       userId: user,
+      userEmail: userEmail(event),
       passportId: ev.passportId,
       eventId: ev.id,
       eventName: ev.name,

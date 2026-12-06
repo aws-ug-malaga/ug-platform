@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 
 interface Passport { id: string; name: string; year: number; slots: number; prizes: Record<string, string> }
 interface Ev { id: string; name: string; date: string; open: boolean }
-interface Prize { userId: string; passportId: string; slot: number; unlockedAt: string }
+interface Prize { userId: string; userEmail?: string; passportId: string; slot: number; unlockedAt: string }
 
 /**
  * Organiser panel (MVP): passports, events, open/close the activation window,
@@ -140,11 +140,19 @@ function PassportDetail({ passport }: { passport: Passport }) {
       </form>
 
       <h3>Premios pendientes</h3>
+      {prizes.length === 0 && <p>No hay premios pendientes de entregar.</p>}
       <ul>
         {prizes.map((p) => (
           <li key={`${p.userId}-${p.slot}`}>
-            Casilla {p.slot}: {passport.prizes[String(p.slot)]} · {p.userId}{' '}
-            <button onClick={() => api('POST', '/admin/prizes/deliver', p).then(load)}>Entregado</button>
+            {p.userEmail ?? p.userId} · casilla {p.slot}: <strong>{passport.prizes[String(p.slot)]}</strong>{' '}
+            {/* Marking it delivered removes the "¡Tienes premio!" notice from the member's app. */}
+            <button
+              onClick={() =>
+                api('POST', '/admin/prizes/deliver', { userId: p.userId, passportId: p.passportId, slot: p.slot }).then(load)
+              }
+            >
+              Entregado
+            </button>
           </li>
         ))}
       </ul>

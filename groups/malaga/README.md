@@ -9,17 +9,15 @@ tienes que citar al AWS UG Málaga y compartirlo con la misma licencia.
 Si montas tu propio grupo, usa `groups/example` como punto de partida y crea tu
 propio arte.
 
-`assets/fuente/` contiene los scripts de Python que generan el sticker del
-espeto y el pasaporte en papel de cada año:
+Los espetos y el pasaporte se generan con `tools/passport-art` a partir de
+[`art.json`](art.json) y de los sprites de [`art/sprites.json`](art/sprites.json):
 
 ```bash
-cd groups/malaga/assets/fuente
-python3 espeto.py 2028 O     # sticker del espeto de 2028, color naranja
-python3 pasaporte.py 2028 O  # pasaporte en papel de 2028
+python3 tools/passport-art/art.py build groups/malaga/art.json --year 2028 --year-color L
 ```
 
-Pendiente: añadir `boqui.png` (logo de la app), y poner en `group.json` la web y el email de contacto reales (ahora `hola@example.org`).
+Con Claude Code, la skill `passport-art` lo hace por ti: pídele, por ejemplo,
+"genera el espeto y el pasaporte de 2028 en lila" o "un pasaporte del Community
+Day en azul".
 
-Si usas Claude Code en este repo, la skill `espetos-y-pasaportes`
-(`.claude/skills/`) hace todo esto por ti: pídele, por ejemplo, "genera el
-espeto y el pasaporte de 2028 en lila".
+Pendiente: añadir `boqui.png` (logo de la app), y poner en `group.json` la web y el email de contacto reales (ahora `hola@example.org`).

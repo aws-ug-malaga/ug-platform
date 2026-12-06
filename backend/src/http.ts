@@ -28,6 +28,12 @@ export function userId(event: ApiEvent): string {
   return sub;
 }
 
+/** Email from the ID token, so organisers can tell who a prize belongs to. */
+export function userEmail(event: ApiEvent): string | undefined {
+  const email = event.requestContext.authorizer.jwt.claims['email'];
+  return typeof email === 'string' ? email : undefined;
+}
+
 /** HTTP APIs flatten cognito:groups to a string like "[organizers admins]". */
 export function groups(event: ApiEvent): string[] {
   const raw = event.requestContext.authorizer.jwt.claims['cognito:groups'];
