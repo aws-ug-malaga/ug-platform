@@ -1,0 +1,52 @@
+import { config } from './config.js';
+
+/**
+ * Tiny translation table. {stamp} and {stamps} are replaced with the group's
+ * own word (Málaga: espeto / espetos). Add a language by adding a key.
+ */
+const strings = {
+  es: {
+    myPassports: 'Mis pasaportes',
+    noPassports: 'Aún no tienes pasaporte. Escanea el QR de unirse en un evento.',
+    joined: '¡Ya estás dentro del pasaporte!',
+    claimed: '¡Nuevo {stamp}!',
+    prize: '¡Tienes premio! Pásate por la mesa de organización.',
+    'invalid-token': 'Este enlace no es válido.',
+    'join-link-expired': 'Este QR ha caducado. Pide el nuevo a la organización.',
+    'passport-not-active': 'Este pasaporte no está activo.',
+    'window-closed': 'Este {stamp} no está activo ahora.',
+    'join-first': 'Únete primero al pasaporte con su QR.',
+    'already-claimed': 'Ya tienes este {stamp}.',
+    'try-again': 'Inténtalo otra vez.',
+    internal: 'Algo ha fallado. Inténtalo en un momento.',
+    signOut: 'Salir',
+    deleteAccount: 'Borrar mi cuenta y mis datos',
+  },
+  en: {
+    myPassports: 'My passports',
+    noPassports: 'No passport yet. Scan the join QR code at an event.',
+    joined: "You're in!",
+    claimed: 'New {stamp}!',
+    prize: 'You won a prize! Visit the organisers’ table.',
+    'invalid-token': 'This link is not valid.',
+    'join-link-expired': 'This QR code has expired. Ask the organisers for the new one.',
+    'passport-not-active': 'This passport is not active.',
+    'window-closed': 'This {stamp} is not active right now.',
+    'join-first': 'Join the passport with its QR code first.',
+    'already-claimed': 'You already have this {stamp}.',
+    'try-again': 'Please try again.',
+    internal: 'Something went wrong. Try again in a moment.',
+    signOut: 'Sign out',
+    deleteAccount: 'Delete my account and data',
+  },
+} as const;
+
+export type StringKey = keyof (typeof strings)['es'];
+
+export function t(key: string): string {
+  const { locale, stamp } = config().group;
+  const table = strings[locale] as Record<string, string>;
+  return (table[key] ?? table.internal ?? key)
+    .replaceAll('{stamps}', stamp.plural)
+    .replaceAll('{stamp}', stamp.singular);
+}

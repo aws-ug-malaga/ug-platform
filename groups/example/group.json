@@ -1,0 +1,29 @@
+{
+  "$schema": "../schema.json",
+  "id": "example-ug",
+  "name": "Example AWS User Group",
+  "shortName": "AWS UG",
+  "locale": "en",
+  "website": "https://example.com",
+  "contactEmail": "organisers@example.com",
+  "stamp": { "singular": "stamp", "plural": "stamps", "emoji": "⭐" },
+  "passport": { "slots": 6, "prizeSlots": [3, 6], "joinLinkDays": 1 },
+  "theme": {
+    "colors": {
+      "background": "#0F172A",
+      "surface": "#1E293B",
+      "text": "#F8FAFC",
+      "primary": "#FF9900",
+      "accent": "#38BDF8"
+    },
+    "font": "system-ui, sans-serif",
+    "logo": "logo.svg",
+    "stampImage": "stamp.svg"
+  },
+  "auth": { "google": false },
+  "aws": {
+    "region": "eu-west-1",
+    "budgetUsdPerMonth": 10,
+    "retainDataOnDestroy": false
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@pasaporte/web-common",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Runtime config, theme, API client and translations shared by app/ and admin/.",
+  "exports": { ".": "./src/index.ts", "./theme.css": "./src/theme.css" },
+  "peerDependencies": { "aws-amplify": "^6.0.0" }
+}

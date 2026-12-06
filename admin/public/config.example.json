@@ -1,0 +1,18 @@
+{
+  "_comment": "Copy to config.json for local development. Values come from the CDK outputs (backend/cdk-outputs.json).",
+  "region": "eu-west-1",
+  "apiUrl": "https://xxxxxxxx.execute-api.eu-west-1.amazonaws.com",
+  "userPoolId": "eu-west-1_XXXXXXXXX",
+  "userPoolClientId": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "group": {
+    "id": "example-ug",
+    "name": "Example AWS User Group",
+    "locale": "en",
+    "stamp": { "singular": "stamp", "plural": "stamps", "emoji": "⭐" },
+    "passport": { "slots": 6, "prizeSlots": [3, 6] },
+    "theme": {
+      "colors": { "background": "#0F172A", "surface": "#1E293B", "text": "#F8FAFC", "primary": "#FF9900", "accent": "#38BDF8" },
+      "stampImage": "stamp.svg"
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/awsugmalaga/pasaporte-espetos/groups/schema.json",
+  "title": "User group configuration",
+  "description": "Everything that makes a deployment belong to one user group. Fork the repo, copy groups/example, edit it and deploy with UG_GROUP=<folder>.",
+  "type": "object",
+  "required": ["id", "name", "locale", "stamp", "passport", "theme"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{2,30}$",
+      "description": "Short slug. Used to name the CloudFormation stack and AWS resources."
+    },
+    "name": { "type": "string", "description": "Display name, e.g. 'AWS User Group Málaga'." },
+    "shortName": { "type": "string", "description": "Name for the home screen icon (max ~12 chars)." },
+    "locale": { "type": "string", "enum": ["es", "en"], "description": "Default UI language." },
+    "website": { "type": "string", "format": "uri" },
+    "contactEmail": {
+      "type": "string",
+      "format": "email",
+      "description": "Public contact shown in the privacy notice."
+    },
+    "stamp": {
+      "type": "object",
+      "description": "What a 'stamp' is called in this group (Málaga: espeto).",
+      "required": ["singular", "plural"],
+      "additionalProperties": false,
+      "properties": {
+        "singular": { "type": "string" },
+        "plural": { "type": "string" },
+        "emoji": { "type": "string" }
+      }
+    },
+    "passport": {
+      "type": "object",
+      "description": "Defaults for new passports. Organisers can override them per passport in the admin panel.",
+      "required": ["slots", "prizeSlots"],
+      "additionalProperties": false,
+      "properties": {
+        "slots": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "prizeSlots": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "description": "Slot numbers that unlock a prize. WHAT the prize is goes in the admin panel, never here: this file is public."
+        },
+        "joinLinkDays": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How long a join QR code stays valid."
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": ["colors"],
+      "additionalProperties": false,
+      "properties": {
+        "colors": {
+          "type": "object",
+          "required": ["background", "surface", "text", "primary", "accent"],
+          "additionalProperties": false,
+          "properties": {
+            "background": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "surface": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "text": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "primary": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+            "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+          }
+        },
+        "font": { "type": "string", "description": "CSS font-family." },
+        "logo": { "type": "string", "description": "Path inside the group's assets/ folder." },
+        "stampImage": { "type": "string", "description": "Default stamp image inside assets/. Per-year images can be uploaded in the admin panel." },
+        "passportCover": { "type": "string", "description": "Passport cover image inside assets/." }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "google": {
+          "type": "boolean",
+          "description": "Enable 'Sign in with Google'. Needs a Google OAuth client stored in Secrets Manager (see docs/customization.md)."
+        }
+      }
+    },
+    "aws": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "region": { "type": "string", "description": "Default: eu-west-1." },
+        "domainName": {
+          "type": "string",
+          "description": "Optional custom domain, e.g. pasaporte.awsugmalaga.es. Needs a Route 53 hosted zone."
+        },
+        "hostedZoneName": { "type": "string" },
+        "budgetUsdPerMonth": { "type": "number", "minimum": 1, "description": "Monthly budget in USD (AWS Budgets bills in USD). Creates an alert at 80% and 100%." },
+        "budgetAlertEmail": { "type": "string", "format": "email" },
+        "retainDataOnDestroy": {
+          "type": "boolean",
+          "description": "Keep the DynamoDB table and the user pool when running 'cdk destroy'. Default: true."
+        }
+      }
+    }
+  }
+}

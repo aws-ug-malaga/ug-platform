@@ -1,0 +1,19 @@
+name: Idea
+description: Suggest a feature. Propón una mejora.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve? / ¿Qué problema resuelve?
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal / Propuesta
+  - type: checkboxes
+    id: generic
+    attributes:
+      label: Generic / Genérico
+      options:
+        - label: This is useful for other user groups too, not just one (otherwise it belongs in group.json).

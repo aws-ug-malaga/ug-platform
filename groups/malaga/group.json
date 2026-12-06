@@ -1,0 +1,29 @@
+{
+  "$schema": "../schema.json",
+  "id": "awsug-malaga",
+  "name": "AWS User Group Málaga",
+  "shortName": "AWS UG MLG",
+  "locale": "es",
+  "contactEmail": "hola@example.org",
+  "stamp": { "singular": "espeto", "plural": "espetos", "emoji": "🐟" },
+  "passport": { "slots": 7, "prizeSlots": [4, 7], "joinLinkDays": 1 },
+  "theme": {
+    "colors": {
+      "background": "#222B3C",
+      "surface": "#121820",
+      "text": "#F2F5F8",
+      "primary": "#F0960A",
+      "accent": "#9C8CF0"
+    },
+    "font": "'Press Start 2P', ui-monospace, monospace",
+    "logo": "boqui.png",
+    "stampImage": "espeto_2027.png",
+    "passportCover": "pasaporte_2027_exterior.png"
+  },
+  "auth": { "google": false },
+  "aws": {
+    "region": "eu-west-1",
+    "budgetUsdPerMonth": 10,
+    "retainDataOnDestroy": true
+  }
+}
