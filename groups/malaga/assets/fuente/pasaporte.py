@@ -1,12 +1,20 @@
 """Pasaporte de espetos. A6 cerrado (105x148 mm), díptico impreso en A5 apaisado a doble cara.
-Uso: python3 pasaporte.py 2027 [color_año]   -> pasaporte_<año>_exterior.png / _interior.png
+Uso: python3 pasaporte.py 2027 [color_año] [carpeta_salida]
+     -> <carpeta_salida>/pasaporte_<año>_exterior.png y _interior.png (por defecto, la carpeta actual)
 """
+import os
 import sys
 from pixel import Canvas, PAL, text_width
 from sprites import BOQUI, REGALO, NUBE
 
 YEAR = sys.argv[1] if len(sys.argv) > 1 else '2027'
 YC = sys.argv[2] if len(sys.argv) > 2 else 'O'
+OUTDIR = sys.argv[3] if len(sys.argv) > 3 else '.'
+if not (YEAR.isdigit() and len(YEAR) == 4):
+    sys.exit(f'Año no válido: {YEAR}')
+if YC not in PAL:
+    sys.exit(f'Color no válido: {YC}. Usa uno de: {" ".join(PAL)}')
+os.makedirs(OUTDIR, exist_ok=True)
 U = 6                     # 1 px de rejilla = 0,508 mm a 300 ppp
 W, H = 413, 291           # A5 apaisado 2480x1748 px aprox.
 PW = W // 2               # ancho de página
@@ -64,7 +72,7 @@ c.text(lx, 228, 'VÁLIDO HASTA EL 31/12/' + YEAR + '.', 'G')
 c.text(lx, 240, 'ENSEÑA EL PASAPORTE PARA', 'G')
 c.text(lx, 252, 'RECLAMAR TU PREMIO.', 'G')
 c.sprite(PW - 58, 256, BOQUI, s=2)
-c.img.save(f'pasaporte_{YEAR}_exterior.png')
+c.img.save(os.path.join(OUTDIR, f'pasaporte_{YEAR}_exterior.png'))
 
 # ---------------- INTERIOR: casillas ----------------
 c = Canvas(W, H, U)
@@ -109,5 +117,6 @@ for k, t in enumerate(['¡HAY', 'PREMIO!']):
 for k, t in enumerate(['¿CUÁL?', 'SORPRESA.']):
     c.text_c(bx + CW // 2, by + 64 + k * 11, t, 'E')
 c.text_c(x0 + PW // 2, 268, 'SÉ COMO BOQUI', 'L')
-c.img.save(f'pasaporte_{YEAR}_interior.png')
-print('ok')
+c.img.save(os.path.join(OUTDIR, f'pasaporte_{YEAR}_interior.png'))
+print(os.path.join(OUTDIR, f'pasaporte_{YEAR}_exterior.png'))
+print(os.path.join(OUTDIR, f'pasaporte_{YEAR}_interior.png'))

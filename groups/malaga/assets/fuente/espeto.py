@@ -1,4 +1,4 @@
-"""Sticker de espeto. Uso: python3 espeto.py 2027 [color_año]"""
+"""Sticker de espeto. Uso: python3 espeto.py 2027 [color_año] [archivo_salida]"""
 import sys
 from pixel import Canvas, PAL, text_width
 from sprites import SARDINA, LLAMA
@@ -6,6 +6,10 @@ from sprites import SARDINA, LLAMA
 YEAR = sys.argv[1] if len(sys.argv) > 1 else '2027'
 YC = sys.argv[2] if len(sys.argv) > 2 else 'O'
 OUT = sys.argv[3] if len(sys.argv) > 3 else f'espeto_{YEAR}.png'
+if not (YEAR.isdigit() and len(YEAR) == 4):
+    sys.exit(f'Año no válido: {YEAR}')
+if YC not in PAL:
+    sys.exit(f'Color no válido: {YC}. Usa uno de: {" ".join(PAL)}')
 
 W, H, U = 52, 74, 12
 c = Canvas(W, H, U)
@@ -38,5 +42,7 @@ c.sprite(sx - 3, 57, LLAMA)
 
 c.outline((210, 218, 226), dist=2)
 
+import os
+os.makedirs(os.path.dirname(OUT) or '.', exist_ok=True)
 c.img.save(OUT)
 print(OUT, c.img.size)

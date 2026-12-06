@@ -19,3 +19,7 @@ python3 pasaporte.py 2028 O  # pasaporte en papel de 2028
 ```
 
 Pendiente: añadir `boqui.png` (logo de la app), y poner en `group.json` la web y el email de contacto reales (ahora `hola@example.org`).
+
+Si usas Claude Code en este repo, la skill `espetos-y-pasaportes`
+(`.claude/skills/`) hace todo esto por ti: pídele, por ejemplo, "genera el
+espeto y el pasaporte de 2028 en lila".
