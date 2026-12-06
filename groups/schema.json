@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/AWS-ug-malaga/ug-passport/groups/schema.json",
+  "$id": "https://github.com/aws-ug-malaga/ug-platform/groups/schema.json",
   "title": "User group configuration",
   "description": "Everything that makes a deployment belong to one user group. Fork the repo, copy groups/example, edit it and deploy with UG_GROUP=<folder>.",
   "type": "object",

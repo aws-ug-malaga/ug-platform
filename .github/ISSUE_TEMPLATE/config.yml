@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security vulnerability / Vulnerabilidad
-    url: https://github.com/AWS-ug-malaga/ug-passport/security/advisories/new
+    url: https://github.com/aws-ug-malaga/ug-platform/security/advisories/new
     about: Report it privately. Avísanos en privado.
