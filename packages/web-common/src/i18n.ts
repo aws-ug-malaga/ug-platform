@@ -27,6 +27,8 @@ const strings = {
     reset: 'Recolocar',
     hint3d: 'Toca para abrirlo. Arrastra para girarlo.',
     allPassports: 'Todos mis pasaportes',
+    previous: 'Anterior',
+    next: 'Siguiente',
   },
   en: {
     myPassports: 'My passports',
@@ -50,6 +52,8 @@ const strings = {
     reset: 'Reset',
     hint3d: 'Tap to open it. Drag to turn it.',
     allPassports: 'All my passports',
+    previous: 'Previous',
+    next: 'Next',
   },
 } as const;
 

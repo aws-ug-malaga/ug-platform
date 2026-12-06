@@ -1,5 +1,5 @@
 import { useAuthenticator } from '@aws-amplify/ui-react';
-import { Passport3D, api, assetUrl, config, t } from '@ug-passport/web-common';
+import { Passport3D, PassportShelf3D, api, assetUrl, config, t } from '@ug-passport/web-common';
 import { deleteUser } from 'aws-amplify/auth';
 import { useEffect, useState } from 'react';
 
@@ -83,30 +83,20 @@ export function PassportShelf({ passports }: { passports: MyPassport[] }) {
       {passports.length > 1 && (
         <section>
           <h3>{t('allPassports')}</h3>
-          <ul className="shelf">
-            {passports.map((p) => (
-              <li key={p.id}>
-                <button
-                  className={`shelf-item ${p.id === selected.id ? 'is-selected' : ''}`}
-                  onClick={() => setSelectedId(p.id)}
-                  aria-pressed={p.id === selected.id}
-                >
-                  <span
-                    className="shelf-cover"
-                    style={
-                      (p.coverImage ?? theme.passportCover)
-                        ? { backgroundImage: `url("${assetUrl(p.coverImage ?? theme.passportCover)}")` }
-                        : undefined
-                    }
-                  />
-                  <span>{p.name}</span>
-                  <small>
-                    {p.total}/{p.slots ?? group.passport.slots} {group.stamp.emoji ?? ''}
-                  </small>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <PassportShelf3D
+            items={passports.map((p) => ({
+              id: p.id,
+              title: p.name ?? p.id,
+              subtitle: p.year ? String(p.year) : undefined,
+              coverImage: assetUrl(p.coverImage ?? theme.passportCover),
+              count: p.total,
+              total: p.slots ?? group.passport.slots,
+              prize: p.prizes.some((x) => x.status === 'pending'),
+            }))}
+            selectedId={selected.id}
+            onSelect={setSelectedId}
+            labels={{ previous: t('previous'), next: t('next'), shelf: t('allPassports') }}
+          />
         </section>
       )}
     </>
