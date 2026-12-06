@@ -21,6 +21,12 @@ const strings = {
     internal: 'Algo ha fallado. Inténtalo en un momento.',
     signOut: 'Salir',
     deleteAccount: 'Borrar mi cuenta y mis datos',
+    open: 'Abrir',
+    close: 'Cerrar',
+    flip: 'Dar la vuelta',
+    reset: 'Recolocar',
+    hint3d: 'Toca para abrirlo. Arrastra para girarlo.',
+    allPassports: 'Todos mis pasaportes',
   },
   en: {
     myPassports: 'My passports',
@@ -38,6 +44,12 @@ const strings = {
     internal: 'Something went wrong. Try again in a moment.',
     signOut: 'Sign out',
     deleteAccount: 'Delete my account and data',
+    open: 'Open',
+    close: 'Close',
+    flip: 'Turn over',
+    reset: 'Reset',
+    hint3d: 'Tap to open it. Drag to turn it.',
+    allPassports: 'All my passports',
   },
 } as const;
 

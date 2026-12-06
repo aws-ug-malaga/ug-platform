@@ -67,6 +67,8 @@ async function createPassport(event: ApiEvent): Promise<ApiResult> {
     slots,
     prizes,
     stampImage: b.stampImage,
+    coverImage: b.coverImage,
+    interiorImage: b.interiorImage,
     active: true,
   };
   await ddb.send(

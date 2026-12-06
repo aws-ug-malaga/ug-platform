@@ -42,6 +42,8 @@ async function getMe(user: string): Promise<ApiResult> {
         kind: p?.kind,
         slots: p?.slots,
         stampImage: p?.stampImage,
+        coverImage: p?.coverImage,
+        interiorImage: p?.interiorImage,
         // Only WHERE the prizes are, never WHAT they are.
         prizeSlots: Object.keys(p?.prizes ?? {}).map(Number),
         total: e.total,

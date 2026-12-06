@@ -79,7 +79,11 @@ c = Canvas(W, H, U)
 CW, CH, GAP = 67, 94, 14   # casilla 34x48 mm
 
 
+SLOTS = {}  # n -> (x, y): positions for the app's 3D viewer
+
+
 def casilla(x, y, n):
+    SLOTS[n] = (x, y)
     premio = n in PREMIOS
     if premio:
         c.frame(x, y, CW, CH, YC, 2)
@@ -120,3 +124,17 @@ c.text_c(x0 + PW // 2, 268, 'SÉ COMO BOQUI', 'L')
 c.img.save(os.path.join(OUTDIR, f'pasaporte_{YEAR}_interior.png'))
 print(os.path.join(OUTDIR, f'pasaporte_{YEAR}_exterior.png'))
 print(os.path.join(OUTDIR, f'pasaporte_{YEAR}_interior.png'))
+
+# ---------------- LAYOUT para la vista 3D de la app ----------------
+# Dónde está cada casilla en el interior, en % del díptico abierto: [x, y, ancho, alto].
+# Va en theme.passportLayout de groups/<grupo>/group.json.
+import json
+layout = {
+    'aspect': round(W / H, 3),
+    'slots': [[round(SLOTS[n][0] / W * 100, 2), round(SLOTS[n][1] / H * 100, 2),
+               round(CW / W * 100, 2), round(CH / H * 100, 2)] for n in sorted(SLOTS)],
+}
+lp = os.path.join(OUTDIR, f'pasaporte_{YEAR}_layout.json')
+with open(lp, 'w') as f:
+    json.dump(layout, f)
+print(lp)

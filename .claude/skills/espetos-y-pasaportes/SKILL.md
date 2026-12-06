@@ -1,13 +1,18 @@
 ---
 name: espetos-y-pasaportes
-description: Genera las pegatinas de espeto y el pasaporte en papel del AWS UG Málaga para un año (o un pasaporte especial) con los scripts de groups/malaga/assets/fuente. Úsala cuando pidan el espeto o el pasaporte de un año nuevo, cambiar su color, o reimprimirlos. Generates the yearly espeto sticker and paper passport.
+description: Genera las pegatinas de espeto y el pasaporte (en papel y para la vista 3D de la app) del AWS UG Málaga para un año o un pasaporte especial, con los scripts de groups/malaga/assets/fuente. Úsala cuando pidan el espeto o el pasaporte de un año nuevo, cambiar su color, reimprimirlos o actualizar el pasaporte 3D. Generates the yearly espeto sticker and passport.
 ---
 
-# Pegatinas de espeto y pasaporte en papel
+# Pegatinas de espeto y pasaporte (papel y 3D)
 
 El arte de Málaga se genera con código: pixel art dibujado con Pillow a partir de
 una rejilla, sin imágenes de partida. Así cada año sale igual de nítido y con el
 mismo estilo que Boqui.
+
+Las mismas imágenes sirven para el papel y para la app: el visor 3D de la app
+(`packages/web-common/src/passport3d/`) monta el pasaporte con el exterior y el
+interior, y pega los espetos del miembro encima de las casillas usando un
+"layout" que también genera el script.
 
 | Archivo | Qué hace |
 | --- | --- |
@@ -51,6 +56,10 @@ Salen en `groups/malaga/assets/`:
 - `espeto_<AÑO>.png`: 624x888 px, unos 52x74 mm a 300 ppp.
 - `pasaporte_<AÑO>_exterior.png` y `pasaporte_<AÑO>_interior.png`: A5 apaisado
   (unos 2478x1746 px a 300 ppp), para imprimir a doble cara y doblar a A6.
+  El exterior es el díptico abierto: mitad izquierda = contraportada, mitad
+  derecha = portada. La app recorta cada mitad, así que no cambies ese orden.
+- `pasaporte_<AÑO>_layout.json`: dónde está cada casilla en el interior
+  (`[x, y, ancho, alto]` en % del díptico). Es lo que usa la vista 3D.
 
 ## Revisar antes de entregar
 
@@ -80,9 +89,41 @@ Abre cada PNG y mira:
 - **Textos**: están en mayúsculas en el propio script. La fuente solo tiene
   mayúsculas, números, `¿?¡!.,:/-` y tildes. Un carácter que no está sale como `?`.
 
+## Pasaporte 3D en la app
+
+Hay dos formas de que la app use las imágenes nuevas. Elige según el caso:
+
+- **Año nuevo por defecto** (lo normal): en `groups/malaga/group.json`, cambia
+  `theme.stampImage`, `theme.passportCover` y `theme.passportInterior` a los
+  archivos nuevos, y copia el contenido de `pasaporte_<AÑO>_layout.json` en
+  `theme.passportLayout`. Los pasaportes de años anteriores que no tengan
+  imágenes propias pasarán a verse con las nuevas, así que haz también lo
+  siguiente con ellos.
+- **Un pasaporte concreto** (años anteriores, Community Day…): al crearlo en el
+  panel de organización, rellena "Espeto", "Exterior" e "Interior" con los
+  nombres de archivo. Ese pasaporte se verá siempre con su diseño.
+
+El layout es uno para todos los pasaportes. Si cambias la maqueta de las
+casillas, el `layout.json` cambia y los pasaportes antiguos con otra maqueta
+dejarán de cuadrar: avísalo antes de hacerlo.
+
+Comprueba que cuadra, sin backend:
+
+```bash
+UG_GROUP=malaga npm run dev -w app
+# abre http://localhost:5173/demo
+```
+
+Abre el pasaporte (tocándolo) y mira que cada espeto cae dentro de su casilla
+y que el regalo de las casillas 4 y 7 se ve. Gíralo y dale la vuelta para ver
+portada y contraportada. Si no cuadra, el `passportLayout` de `group.json` no
+coincide con el interior.
+
+`npm test -w backend` también falla si `passportLayout` no tiene tantas
+casillas como `passport.slots`.
+
 ## Después
 
-- Si es el espeto del año en curso, actualiza `theme.stampImage` en
-  `groups/malaga/group.json` para que la app lo muestre.
 - Al crear el pasaporte del año en el panel de organización, usa el mismo año.
+- Despliega (`UG_GROUP=malaga npm run deploy`) para subir las imágenes nuevas.
 - Arte de `groups/malaga/` = CC BY-NC-SA 4.0. Las imágenes nuevas también.

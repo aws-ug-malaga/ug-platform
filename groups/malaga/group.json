@@ -5,8 +5,19 @@
   "shortName": "AWS UG MLG",
   "locale": "es",
   "contactEmail": "hola@example.org",
-  "stamp": { "singular": "espeto", "plural": "espetos", "emoji": "🐟" },
-  "passport": { "slots": 7, "prizeSlots": [4, 7], "joinLinkDays": 1 },
+  "stamp": {
+    "singular": "espeto",
+    "plural": "espetos",
+    "emoji": "🐟"
+  },
+  "passport": {
+    "slots": 7,
+    "prizeSlots": [
+      4,
+      7
+    ],
+    "joinLinkDays": 1
+  },
   "theme": {
     "colors": {
       "background": "#222B3C",
@@ -18,9 +29,59 @@
     "font": "'Press Start 2P', ui-monospace, monospace",
     "logo": "boqui.png",
     "stampImage": "espeto_2027.png",
-    "passportCover": "pasaporte_2027_exterior.png"
+    "passportCover": "pasaporte_2027_exterior.png",
+    "passportInterior": "pasaporte_2027_interior.png",
+    "passportLayout": {
+      "aspect": 1.419,
+      "slots": [
+        [
+          7.02,
+          17.87,
+          16.22,
+          32.3
+        ],
+        [
+          26.63,
+          17.87,
+          16.22,
+          32.3
+        ],
+        [
+          7.02,
+          54.3,
+          16.22,
+          32.3
+        ],
+        [
+          26.63,
+          54.3,
+          16.22,
+          32.3
+        ],
+        [
+          57.14,
+          17.87,
+          16.22,
+          32.3
+        ],
+        [
+          76.76,
+          17.87,
+          16.22,
+          32.3
+        ],
+        [
+          57.14,
+          54.3,
+          16.22,
+          32.3
+        ]
+      ]
+    }
   },
-  "auth": { "google": false },
+  "auth": {
+    "google": false
+  },
   "aws": {
     "region": "eu-west-1",
     "budgetUsdPerMonth": 10,

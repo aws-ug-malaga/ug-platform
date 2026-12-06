@@ -33,7 +33,18 @@ export function Admin() {
     const prizes = Object.fromEntries(
       config().group.passport.prizeSlots.map((s) => [String(s), String(f.get(`prize-${s}`) ?? '')]),
     );
-    await api('POST', '/admin/passports', { id: f.get('id'), name: f.get('name'), year, kind: f.get('kind'), prizes });
+    // Optional per-passport design (file names in the group's assets/). Empty = group default.
+    const file = (k: string) => String(f.get(k) ?? '').trim() || undefined;
+    await api('POST', '/admin/passports', {
+      id: f.get('id'),
+      name: f.get('name'),
+      year,
+      kind: f.get('kind'),
+      prizes,
+      stampImage: file('stampImage'),
+      coverImage: file('coverImage'),
+      interiorImage: file('interiorImage'),
+    });
     await load();
   }
 
@@ -61,6 +72,9 @@ export function Admin() {
           {config().group.passport.prizeSlots.map((s) => (
             <input key={s} name={`prize-${s}`} placeholder={`Premio casilla ${s}`} required />
           ))}
+          <input name="stampImage" placeholder="Espeto (p.ej. espeto_2028.png)" />
+          <input name="coverImage" placeholder="Exterior (p.ej. pasaporte_2028_exterior.png)" />
+          <input name="interiorImage" placeholder="Interior (p.ej. pasaporte_2028_interior.png)" />
           <button>Crear pasaporte</button>
         </form>
       </section>

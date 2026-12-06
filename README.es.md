@@ -27,6 +27,8 @@ en su propia cuenta de AWS con un comando.
   DynamoDB.
 - **Los premios son secretos.** La app solo dice "¡tienes premio!". Qué premio
   es está en la base de datos y solo lo ve la organización.
+- **Pasaporte en 3D.** Cada miembro ve todos sus pasaportes y puede abrirlos,
+  cerrarlos y girarlos, con sus espetos pegados en las casillas.
 - **Historial para siempre.** Cada año (y cada pasaporte especial, como un
   Community Day) es un pasaporte distinto, y los antiguos siguen visibles.
 

@@ -21,6 +21,8 @@ export interface RuntimeConfig {
       logo?: string;
       stampImage?: string;
       passportCover?: string;
+      passportInterior?: string;
+      passportLayout?: { aspect: number; slots: [number, number, number, number][] };
     };
   };
 }

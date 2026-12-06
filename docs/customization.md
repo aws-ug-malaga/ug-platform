@@ -21,9 +21,19 @@ autocomplete it.
 | 10 slots, prizes at 5 and 10 | `passport.slots`, `passport.prizeSlots` |
 | What the prizes are | **Admin panel**, when creating the passport. Never in `group.json`: it is public. |
 | A new stamp design each year | Upload it to `assets/` and set it per passport (`stampImage`) |
+| The 3D passport in the app | `theme.passportCover` (outside spread: back cover left, front cover right), `theme.passportInterior` (inside spread) and `theme.passportLayout` (slot boxes in % of the spread). Without images the app draws a plain passport in your colours. Per-passport designs: admin panel. |
 | Join QR valid for a whole weekend | `passport.joinLinkDays: 3` |
 | English UI | `locale: "en"` |
 | Budget alert | `aws.budgetUsdPerMonth`, `aws.budgetAlertEmail` |
+
+## Try it locally, no backend
+
+```bash
+UG_GROUP=my-ug npm run dev -w app
+# open http://localhost:5173/demo
+```
+
+`/demo` shows the 3D passports with fake stamps (development builds only).
 
 ## Not wired yet (good first issues)
 

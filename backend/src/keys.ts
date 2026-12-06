@@ -43,6 +43,9 @@ export interface PassportItem {
   /** slot -> prize name. ADMIN ONLY: never return this to a member. */
   prizes: Record<string, string>;
   stampImage?: string;
+  /** Per-passport design, file names inside the group's assets/. Default: the group theme. */
+  coverImage?: string;
+  interiorImage?: string;
   active: boolean;
 }
 

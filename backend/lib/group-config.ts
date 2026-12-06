@@ -20,6 +20,9 @@ export interface GroupConfig {
     logo?: string;
     stampImage?: string;
     passportCover?: string;
+    passportInterior?: string;
+    /** Slot boxes on passportInterior, [x, y, w, h] in % of the open spread */
+    passportLayout?: { aspect: number; slots: [number, number, number, number][] };
   };
   auth?: { google?: boolean };
   aws?: {
@@ -58,6 +61,10 @@ function validate(c: GroupConfig): void {
   }
   for (const [k, v] of Object.entries(c.theme?.colors ?? {})) {
     if (!/^#[0-9a-fA-F]{6}$/.test(v)) errors.push(`theme.colors.${k} must be a #RRGGBB colour`);
+  }
+  const layout = c.theme?.passportLayout;
+  if (layout && layout.slots.length !== c.passport.slots) {
+    errors.push(`theme.passportLayout has ${layout.slots.length} slots but passport.slots is ${c.passport.slots}`);
   }
   if (errors.length) throw new Error(`Invalid group.json for "${c.id}":\n - ${errors.join('\n - ')}`);
 }

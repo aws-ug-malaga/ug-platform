@@ -39,6 +39,8 @@ with one command.
 - **One stamp per person and event**, enforced by a DynamoDB transaction.
 - **Prizes stay secret.** The app only says "you won a prize". What the prize
   is lives in the database and only organisers see it.
+- **A 3D passport.** Members see all their passports and can open, close and
+  turn each one around, with their stamps stuck in the slots.
 - **History forever.** Each year (and each special passport, e.g. a Community
   Day) is a separate passport; old ones stay visible.
 
