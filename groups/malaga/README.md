@@ -2,8 +2,10 @@
 
 Configuración y arte del AWS UG Málaga.
 
-**Licencia del arte:** todo lo que hay en `assets/` (Boqui, los espetos y los
-pasaportes) está bajo [CC BY-NC-SA 4.0](../../LICENSE-ART), no bajo Apache 2.0.
+**Licencia del arte:** los espetos y los pasaportes de `assets/` están bajo
+[CC BY-NC-SA 4.0](../../LICENSE-ART), no bajo Apache 2.0. Boqui viene de
+[ug-mascot](https://github.com/hugojm/ug-mascot), de Hugo, y mantiene su
+licencia CC BY 4.0.
 Puedes inspirarte en él, pero no usarlo con fines comerciales, y si lo adaptas
 tienes que citar al AWS UG Málaga y compartirlo con la misma licencia.
 Si montas tu propio grupo, usa `groups/example` como punto de partida y crea tu

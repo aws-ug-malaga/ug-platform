@@ -99,9 +99,12 @@ bórralos desde la consola si quieres la cuenta limpia.
 ## Licencias
 
 - **Código:** [Apache License 2.0](LICENSE).
-- **Arte** (Boqui, los espetos y los pasaportes de `groups/malaga/`):
-  [CC BY-NC-SA 4.0](LICENSE-ART). Por favor, no uses nuestra mascota para tu
-  grupo: ¡crea la tuya! El arte de `groups/example/` es Apache 2.0.
+- **Arte** (los espetos y los pasaportes de `groups/malaga/`):
+  [CC BY-NC-SA 4.0](LICENSE-ART). El arte de `groups/example/` es Apache 2.0.
+- **Boqui**, la mascota, viene de [ug-mascot](https://github.com/hugojm/ug-mascot),
+  de Hugo ([hugojm](https://github.com/hugojm)), y mantiene su licencia,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Aun así, ¡crea tu
+  propia mascota para tu grupo!
 
 Es un proyecto de comunidad, sin relación con Amazon Web Services ni
 respaldado por AWS. Ver [NOTICE](NOTICE).

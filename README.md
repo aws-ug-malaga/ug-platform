@@ -109,9 +109,12 @@ behind; delete them in the console if you want a clean account.
 ## Licences
 
 - **Code:** [Apache License 2.0](LICENSE).
-- **Art** (Boqui, the espetos, passport designs in `groups/malaga/`):
-  [CC BY-NC-SA 4.0](LICENSE-ART). Please don't use our mascot for your group:
-  make your own! The art in `groups/example/` is Apache 2.0.
+- **Art** (the espetos and passport designs in `groups/malaga/`):
+  [CC BY-NC-SA 4.0](LICENSE-ART). The art in `groups/example/` is Apache 2.0.
+- **Boqui**, the mascot, comes from [ug-mascot](https://github.com/hugojm/ug-mascot)
+  by Hugo ([hugojm](https://github.com/hugojm)) and keeps its licence,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Still, please make
+  your own mascot for your group!
 
 This is a community project. It is not affiliated with or endorsed by Amazon
 Web Services. See [NOTICE](NOTICE).
