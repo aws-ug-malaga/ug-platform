@@ -1,4 +1,4 @@
-import { ApiError, api, t } from '@pasaporte/web-common';
+import { ApiError, api, t } from '@ug-passport/web-common';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 

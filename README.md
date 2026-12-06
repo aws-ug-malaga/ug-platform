@@ -1,12 +1,12 @@
-# Pasaporte de Espetos 🐟
+# UG Passport 🐟
 
 **A digital stamp passport for AWS User Groups.** Members join a yearly
 passport by scanning a QR code at an event and collect a stamp (in Málaga, an
 *espeto*) by tapping an NFC tag. Some slots hide a prize. Organisers decide
 when stamps can be collected from a small admin panel.
 
-Built by [AWS User Group Málaga](groups/malaga/) and designed so any user group
-can fork it, change one config file and deploy it to their own AWS account
+Built by [AWS User Group Málaga](groups/malaga/), where it is the *Pasaporte
+de Espetos*, and designed so any user group can fork it, change one config file and deploy it to their own AWS account
 with one command.
 
 > 🇪🇸 [Léelo en español](README.es.md)
@@ -60,7 +60,7 @@ More in [docs/architecture.md](docs/architecture.md).
 You need Node.js 22+, an AWS account and AWS credentials in your terminal.
 
 ```bash
-git clone https://github.com/<you>/pasaporte-espetos && cd pasaporte-espetos
+git clone https://github.com/<you>/ug-passport && cd ug-passport
 npm install
 cp -r groups/example groups/my-ug      # then edit groups/my-ug/group.json and assets/
 npx cdk bootstrap                       # once per account and region

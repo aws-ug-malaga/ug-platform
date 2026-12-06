@@ -1,5 +1,5 @@
 {
-  "name": "@pasaporte/web-common",
+  "name": "@ug-passport/web-common",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",

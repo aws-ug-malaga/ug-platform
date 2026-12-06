@@ -1,11 +1,12 @@
-# Pasaporte de Espetos 🐟
+# UG Passport 🐟
 
 **Un pasaporte de sellos digital para los AWS User Groups.** Los miembros se
 unen al pasaporte del año escaneando un QR en un evento y consiguen un
 *espeto* acercando el móvil a una etiqueta NFC. Algunas casillas esconden
 premio. La organización decide cuándo se pueden ganar espetos desde un panel.
 
-Lo ha hecho el [AWS User Group Málaga](groups/malaga/) para que cualquier user
+Lo ha hecho el [AWS User Group Málaga](groups/malaga/), donde se llama
+*Pasaporte de Espetos*, para que cualquier user
 group pueda hacer un fork, cambiar un archivo de configuración y desplegarlo
 en su propia cuenta de AWS con un comando.
 
@@ -50,7 +51,7 @@ Manager para la clave que firma los QR y las etiquetas NFC. Más detalle en
 Necesitas Node.js 22+, una cuenta de AWS y credenciales de AWS en la terminal.
 
 ```bash
-git clone https://github.com/<tu-usuario>/pasaporte-espetos && cd pasaporte-espetos
+git clone https://github.com/<tu-usuario>/ug-passport && cd ug-passport
 npm install
 cp -r groups/example groups/mi-ug      # edita groups/mi-ug/group.json y assets/
 npx cdk bootstrap                       # una vez por cuenta y región

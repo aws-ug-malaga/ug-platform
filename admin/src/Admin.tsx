@@ -1,5 +1,5 @@
 import { useAuthenticator } from '@aws-amplify/ui-react';
-import { ApiError, api, config } from '@pasaporte/web-common';
+import { ApiError, api, config } from '@ug-passport/web-common';
 import { useEffect, useState, type FormEvent } from 'react';
 
 interface Passport { id: string; name: string; year: number; slots: number; prizes: Record<string, string> }

@@ -1,7 +1,7 @@
 import { Authenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
-import { loadConfig } from '@pasaporte/web-common';
-import '@pasaporte/web-common/theme.css';
+import { loadConfig } from '@ug-passport/web-common';
+import '@ug-passport/web-common/theme.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Admin } from './Admin';

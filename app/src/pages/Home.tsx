@@ -1,5 +1,5 @@
 import { useAuthenticator } from '@aws-amplify/ui-react';
-import { api, assetUrl, config, t } from '@pasaporte/web-common';
+import { api, assetUrl, config, t } from '@ug-passport/web-common';
 import { deleteUser } from 'aws-amplify/auth';
 import { useEffect, useState } from 'react';
 

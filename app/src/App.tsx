@@ -1,5 +1,5 @@
 import { Authenticator } from '@aws-amplify/ui-react';
-import { config } from '@pasaporte/web-common';
+import { config } from '@ug-passport/web-common';
 import { Route, Routes } from 'react-router-dom';
 import { Claim } from './pages/Claim';
 import { Home } from './pages/Home';
