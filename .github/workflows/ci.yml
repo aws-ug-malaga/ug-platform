@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build -w services/passport-app -w services/passport-admin
+      # Synth every service so a broken group.json or stack fails the PR, not the deploy.
+      - name: Synth
+        run: |
+          for g in example malaga; do
+            for s in platform-core passport-identity passport-api passport-app passport-admin; do
+              echo "::group::$s ($g)"; (cd services/$s && UG_GROUP=$g npx cdk synth -q); echo "::endgroup::"
+            done
+          done
+          (cd services/website && npx cdk synth -q)
+          (cd services/attendee-api && npx cdk synth -q)

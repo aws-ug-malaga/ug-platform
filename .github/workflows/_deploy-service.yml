@@ -1,0 +1,51 @@
+name: Deploy one service
+
+# Reusable: each deploy-<service>.yml calls it when that service's files change.
+# AWS credentials come from OIDC (services/platform-core, UgPlatformGithubDeploy):
+# no AWS keys are stored in GitHub. Does nothing until the repository variable
+# AWS_DEPLOY_ROLE_ARN is set, so forks stay green.
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        type: string
+        required: true
+      region:
+        description: Fixed region (website, attendee-api). Otherwise the group's region.
+        type: string
+        default: ''
+      needs-group:
+        description: Group-scoped service (needs the UG_GROUP variable)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: ${{ vars.AWS_DEPLOY_ROLE_ARN != '' && (!inputs.needs-group || vars.UG_GROUP != '') }}
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-${{ inputs.service }}-${{ vars.UG_GROUP }}
+      cancel-in-progress: false
+    env:
+      UG_GROUP: ${{ vars.UG_GROUP }}
+      DOMAIN_NAME: ${{ vars.DOMAIN_NAME }} 
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ inputs.region || vars.AWS_REGION || 'eu-west-1' }}
+      - run: npm ci
+      - run: npm run typecheck -w services/${{ inputs.service }}
+      - run: npm test -w services/${{ inputs.service }} --if-present
+      - run: npm run deploy -w services/${{ inputs.service }}

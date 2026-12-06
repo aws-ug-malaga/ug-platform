@@ -1,0 +1,17 @@
+node_modules/
+dist/
+cdk.out/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+# Local runtime config generated after deploy
+__pycache__/
+services/*/public/config.json
+services/*/cdk-outputs.json
+cdk.context.json
+# website: written by the Meetup sync for local preview
+services/website/site/events.json
+services/website/site/events/

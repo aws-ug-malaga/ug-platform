@@ -1,0 +1,10 @@
+{
+  "name": "@ug-platform/contracts",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "How services find and talk to each other: SSM parameter names and EventBridge event types. The only thing services share.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "devDependencies": { "typescript": "^5.9.3", "vitest": "^5.1.2" }
+}

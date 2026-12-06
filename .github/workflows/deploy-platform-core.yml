@@ -1,0 +1,24 @@
+name: Deploy platform-core
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - services/platform-core/**
+      - packages/contracts/**
+      - packages/cdk-common/**
+      - groups/**/group.json
+      - .github/workflows/deploy-platform-core.yml
+      - .github/workflows/_deploy-service.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy-service.yml
+    with:
+      service: platform-core
+    secrets: inherit

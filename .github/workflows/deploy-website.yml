@@ -1,0 +1,24 @@
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - services/website/**
+      - packages/contracts/**
+      - .github/workflows/deploy-website.yml
+      - .github/workflows/_deploy-service.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy-service.yml
+    with:
+      service: website
+      region: us-east-1
+      needs-group: false
+    secrets: inherit

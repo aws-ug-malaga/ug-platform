@@ -1,0 +1,21 @@
+{
+  "name": "ug-platform",
+  "private": true,
+  "description": "AWS User Group platform: public website, attendee API and digital stamp passport, as independent services in one repo. Made by AWS User Group Málaga.",
+  "license": "Apache-2.0",
+  "author": "AWS User Group Málaga (https://github.com/aws-ug-malaga)",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "deploy:passport": "npm run deploy -w services/platform-core -w services/passport-identity -w services/passport-api -w services/passport-app -w services/passport-admin",
+    "destroy:passport": "npm run destroy -w services/passport-admin -w services/passport-app -w services/passport-api -w services/passport-identity -w services/platform-core"
+  }
+}

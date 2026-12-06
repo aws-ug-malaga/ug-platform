@@ -1,0 +1,25 @@
+name: Deploy passport-app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - services/passport-app/**
+      - packages/contracts/**
+      - packages/cdk-common/**
+      - packages/web-common/**
+      - groups/**
+      - .github/workflows/deploy-passport-app.yml
+      - .github/workflows/_deploy-service.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy-service.yml
+    with:
+      service: passport-app
+    secrets: inherit

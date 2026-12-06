@@ -1,0 +1,2 @@
+      UG_GROUP: ${{ vars.UG_GROUP }}
+      DOMAIN_NAME: ${{ vars.DOMAIN_NAME }} 

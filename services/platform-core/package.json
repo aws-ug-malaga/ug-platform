@@ -1,0 +1,25 @@
+{
+  "name": "@ug-platform/platform-core",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Shared by every service of a group: EventBridge bus and cost alarm. Plus the GitHub OIDC deploy role (once per account).",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy \"UgPlatform-*\" --require-approval never",
+    "destroy": "cdk destroy \"UgPlatform-*\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@ug-platform/cdk-common": "*",
+    "@ug-platform/contracts": "*",
+    "aws-cdk": "^2.1149.0",
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@ug-platform/attendee-api",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Attendee API for the awsugm CLI (and later an MCP server): meetups, live Q&A, raffles, talk proposals.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test lambda/api/test/*.test.mjs cli/test/*.test.mjs",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy AwsUgMalagaApi --require-approval never",
+    "dev": "node lambda/api/dev-server.mjs"
+  },
+  "dependencies": {
+    "@ug-platform/contracts": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "aws-cdk": "^2.1149.0",
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "author": "Hugo (https://github.com/hugojm)"
+}
