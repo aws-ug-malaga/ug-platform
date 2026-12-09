@@ -1,6 +1,6 @@
 # loyalty-card-identity
 
-Member accounts: Cognito user pool (email sign-in) with the `organizers` group. A service of its own so people's accounts outlive any redeploy of the loyalty card and other services can reuse the same login.
+Member accounts: Cognito user pool (members choose a username and can sign in with it or their email) with the `organizers` group. A service of its own so people's accounts outlive any redeploy of the loyalty card and other services can reuse the same login.
 
 *Service of [ug-platform](../../README.md). Author: Fer ([makinaone](https://github.com/makinaone)).*
 
