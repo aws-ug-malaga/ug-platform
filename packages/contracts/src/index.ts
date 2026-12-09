@@ -17,10 +17,10 @@ export type ServiceName =
   | 'platform-core'
   | 'website'
   | 'attendee-api'
-  | 'passport-identity'
-  | 'passport-api'
-  | 'passport-app'
-  | 'passport-admin';
+  | 'loyalty-card-identity'
+  | 'loyalty-card-api'
+  | 'loyalty-card-app'
+  | 'loyalty-card-admin';
 
 /** `/ug-platform/<group>/<service>/<key>`. SSM names can't start with "aws", so this prefix is safe. */
 export function paramName(group: string, service: ServiceName, key: string): string {
@@ -34,10 +34,10 @@ export const PARAMS = {
   'platform-core': { eventBusName: 'event-bus-name', eventBusArn: 'event-bus-arn' },
   website: { url: 'url' },
   'attendee-api': { url: 'url' },
-  'passport-identity': { userPoolId: 'user-pool-id', userPoolArn: 'user-pool-arn', webClientId: 'web-client-id' },
-  'passport-api': { url: 'url' },
-  'passport-app': { url: 'url' },
-  'passport-admin': { url: 'url' },
+  'loyalty-card-identity': { userPoolId: 'user-pool-id', userPoolArn: 'user-pool-arn', webClientId: 'web-client-id' },
+  'loyalty-card-api': { url: 'url' },
+  'loyalty-card-app': { url: 'url' },
+  'loyalty-card-admin': { url: 'url' },
 } as const satisfies Record<ServiceName, Record<string, string>>;
 
 export function param<S extends ServiceName>(group: string, service: S, key: keyof (typeof PARAMS)[S]): string {
@@ -48,18 +48,18 @@ export function param<S extends ServiceName>(group: string, service: S, key: key
 
 /** EventBridge `source` of each service's events. */
 export const EVENT_SOURCE = {
-  passport: 'ug-platform.passport',
+  loyaltyCard: 'ug-platform.loyalty-card',
 } as const;
 
-export interface PassportJoined {
+export interface LoyaltyCardJoined {
   groupId: string;
-  passportId: string;
+  loyaltyCardId: string;
   userId: string;
   at: string;
 }
 export interface StampClaimed {
   groupId: string;
-  passportId: string;
+  loyaltyCardId: string;
   eventId: string;
   userId: string;
   total: number;
@@ -67,24 +67,24 @@ export interface StampClaimed {
 }
 export interface PrizeEarned {
   groupId: string;
-  passportId: string;
+  loyaltyCardId: string;
   userId: string;
   slot: number;
   at: string;
 }
 export interface PrizeDelivered {
   groupId: string;
-  passportId: string;
+  loyaltyCardId: string;
   userId: string;
   slot: number;
   at: string;
 }
 
 /** `detail-type` → `detail`. Never put emails or prize names in events. */
-export interface PassportEvents {
-  'Passport Joined': PassportJoined;
+export interface LoyaltyCardEvents {
+  'Loyalty Card Joined': LoyaltyCardJoined;
   'Stamp Claimed': StampClaimed;
   'Prize Earned': PrizeEarned;
   'Prize Delivered': PrizeDelivered;
 }
-export type PassportEventType = keyof PassportEvents;
+export type LoyaltyCardEventType = keyof LoyaltyCardEvents;

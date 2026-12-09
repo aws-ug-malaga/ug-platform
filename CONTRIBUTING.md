@@ -9,7 +9,7 @@
 npm install
 npm test            # unit tests + CDK assertions of every service
 npm run typecheck
-npm run dev -w services/passport-app  # needs services/passport-app/public/config.json (copy config.example.json and fill it from a deployed stack)
+npm run dev -w services/loyalty-card-app  # needs services/loyalty-card-app/public/config.json (copy config.example.json and fill it from a deployed stack)
 ```
 
 ## Services

@@ -14,15 +14,15 @@ export interface RuntimeConfig {
     website?: string;
     contactEmail?: string;
     stamp: { singular: string; plural: string; emoji?: string };
-    passport: { slots: number; prizeSlots: number[] };
+    loyaltyCard: { slots: number; prizeSlots: number[] };
     theme: {
       colors: Record<'background' | 'surface' | 'text' | 'primary' | 'accent', string>;
       font?: string;
       logo?: string;
       stampImage?: string;
-      passportCover?: string;
-      passportInterior?: string;
-      passportLayout?: { aspect: number; slots: [number, number, number, number][] };
+      loyaltyCardCover?: string;
+      loyaltyCardInterior?: string;
+      loyaltyCardLayout?: { aspect: number; slots: [number, number, number, number][] };
     };
   };
 }

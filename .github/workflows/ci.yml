@@ -20,12 +20,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build -w services/passport-app -w services/passport-admin
+      - run: npm run build -w services/loyalty-card-app -w services/loyalty-card-admin
       # Synth every service so a broken group.json or stack fails the PR, not the deploy.
       - name: Synth
         run: |
           for g in example malaga; do
-            for s in platform-core passport-identity passport-api passport-app passport-admin; do
+            for s in platform-core loyalty-card-identity loyalty-card-api loyalty-card-app loyalty-card-admin; do
               echo "::group::$s ($g)"; (cd services/$s && UG_GROUP=$g npx cdk synth -q); echo "::endgroup::"
             done
           done

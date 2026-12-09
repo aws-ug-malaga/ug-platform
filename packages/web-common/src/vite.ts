@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
  * Local development without a deployed backend:
  *  - /group-assets/* is served from groups/<UG_GROUP>/assets
  *  - /config.json falls back to groups/<UG_GROUP>/group.json (unless public/config.json exists)
- * Used by passport-app and passport-admin. Infrastructure for `vite dev` only.
+ * Used by loyalty-card-app and loyalty-card-admin. Infrastructure for `vite dev` only.
  */
 export function devGroup(appDir: string): Plugin {
   const group = process.env.UG_GROUP ?? 'example';

@@ -1,0 +1,24 @@
+name: Deploy loyalty-card-api
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - services/loyalty-card-api/**
+      - packages/contracts/**
+      - packages/cdk-common/**
+      - groups/**/group.json
+      - .github/workflows/deploy-loyalty-card-api.yml
+      - .github/workflows/_deploy-service.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy-service.yml
+    with:
+      service: loyalty-card-api
+    secrets: inherit
