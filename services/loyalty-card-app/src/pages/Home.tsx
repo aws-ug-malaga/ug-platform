@@ -77,6 +77,7 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
         stamps={stamps}
         pendingPrizeSlots={pending}
         stampImage={assetUrl(selected.stampImage ?? theme.stampImage)}
+        locale={group.locale}
         labels={{ open: t('open'), close: t('close'), flip: t('flip'), reset: t('reset'), hint: t('hint3d') }}
       />
 

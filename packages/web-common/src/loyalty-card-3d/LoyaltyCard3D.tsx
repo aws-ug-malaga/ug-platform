@@ -16,6 +16,8 @@ export interface LoyaltyCard3DProps {
   stamps: { eventName: string; claimedAt: string }[];
   pendingPrizeSlots?: number[];
   stampImage?: string;
+  /** BCP 47 locale for the date shown under each stamp, e.g. the group's "es". Default: the browser's. */
+  locale?: string;
   title: string;
   subtitle?: string;
   labels: { open: string; close: string; flip: string; reset: string; hint: string };
@@ -185,13 +187,14 @@ function Slots(p: LoyaltyCard3DProps & { page: 'left' | 'right' }) {
             }
           : undefined;
         const stamp = p.stamps[n - 1];
+        const date = stamp ? stampDate(stamp.claimedAt, p.locale) : undefined;
         const prize = p.prizeSlots.includes(n);
         return (
           <div
             key={n}
             className={`p3d-slot ${prize ? 'is-prize' : ''} ${stamp ? 'is-filled' : ''}`}
             style={style}
-            title={stamp?.eventName}
+            title={stamp ? `${stamp.eventName} · ${date}` : undefined}
           >
             {!box && !stamp && <span className="p3d-num">{prize ? '🎁' : n}</span>}
             {stamp && p.stampImage && (
@@ -203,10 +206,22 @@ function Slots(p: LoyaltyCard3DProps & { page: 'left' | 'right' }) {
                 style={{ transform: `rotate(${((n * 37) % 11) - 5}deg)` }}
               />
             )}
+            {stamp && (
+              <time className="p3d-date" dateTime={stamp.claimedAt}>
+                {date}
+              </time>
+            )}
             {stamp && p.pendingPrizeSlots?.includes(n) && <span className="p3d-badge">🎁</span>}
           </div>
         );
       })}
     </div>
   );
+}
+
+/** Day the stamp was collected, short enough to fit under it: 20/01/27 (es), 01/20/27 (en). */
+export function stampDate(iso: string, locale?: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
