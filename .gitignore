@@ -17,3 +17,4 @@ services/website/site/events.json
 services/website/site/events/
 # Print PDFs from the loyalty-card-art skill (art.py print)
 groups/*/print/
+groups/*/deliver/
