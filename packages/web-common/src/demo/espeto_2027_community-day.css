@@ -2,7 +2,7 @@
  * ESPETO 2027
  * Stamp style made with the loyalty-card-art skill (ug-skills, plugin ug-loyalty-card).
  * Upload it in the admin panel when you create the loyalty card. Do not edit by hand:
- * change art.json and run `art.py css` again.
+ * change art.json and run `art.py deliver` again.
  */
 .ug-stamp {
   --st-version: 1;

@@ -8,14 +8,28 @@ import { Admin } from './Admin';
 
 const root = createRoot(document.getElementById('root')!);
 
+// /demo in development: the panel with a fake backend and no sign-in (see demo.ts).
+const demo = import.meta.env.DEV && location.pathname === '/demo';
+
 loadConfig()
-  .then(() =>
+  .then(async () => {
+    if (demo) {
+      (await import('./demo')).installDemoBackend();
+      root.render(
+        <StrictMode>
+          <Authenticator.Provider>
+            <Admin />
+          </Authenticator.Provider>
+        </StrictMode>,
+      );
+      return;
+    }
     root.render(
       <StrictMode>
         <Authenticator hideSignUp>
           <Admin />
         </Authenticator>
       </StrictMode>,
-    ),
-  )
+    );
+  })
   .catch((err: Error) => root.render(<pre>{err.message}</pre>));

@@ -45,6 +45,14 @@ describe('loyalty card style', () => {
     expect(parseLoyaltyCardStyle(minimal({ '--lc-prize-slots': 'none' })).prizeSlots).toEqual([]);
   });
 
+  it('takes any number of slots and prizes, e.g. 10 slots with a prize only in the 4th', () => {
+    const boxes = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`--lc-slot-${i + 1}`, `${i * 9} 10 8 30`]));
+    const s = parseLoyaltyCardStyle(minimal({ '--lc-slots': '10', '--lc-prize-slots': '4', ...boxes }));
+    expect(s.slots).toBe(10);
+    expect(s.prizeSlots).toEqual([4]);
+    expect(s.layout.slots).toHaveLength(10);
+  });
+
   it('refuses pictures from other sites', () => {
     expect(() => parseLoyaltyCardStyle(minimal({ '--lc-cover': 'url("https://evil.example/x.png")' }))).toThrow('style-invalid-cover');
     expect(() => parseLoyaltyCardStyle(minimal({ '--lc-cover': 'url("data:image/svg+xml;base64,AAAA")' }))).toThrow();

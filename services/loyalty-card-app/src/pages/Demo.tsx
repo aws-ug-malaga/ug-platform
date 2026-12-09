@@ -1,9 +1,10 @@
 import { config, loyaltyCardLook } from '@ug-platform/web-common';
 import { LoyaltyCardShelf, type MyLoyaltyCard } from './Home';
 // A special loyalty card with its own style, made with the loyalty-card-art skill:
-//   art.py css examples/malaga/art.json --year 2027 --id community-day --year-color B --set coverSubtitle="COMMUNITY DAY"
-import cdStamp from './demo/espeto_2027_community-day.css?raw';
-import cdCard from './demo/cartilla_community-day_2027.css?raw';
+//   art.py css groups/malaga/art.json --year 2027 --id community-day --year-color B \
+//     --set coverSubtitle="COMMUNITY DAY" --set slots=10 --set "prizeSlots=[4]"   (10 slots, one prize)
+import cdStamp from '@ug-platform/web-common/demo/espeto_2027_community-day.css?raw';
+import cdCard from '@ug-platform/web-common/demo/cartilla_community-day_2027.css?raw';
 
 /** Fake data to try the 3D loyalty card locally: npm run dev -w app, then /demo. Dev builds only. */
 const loyaltyCards: MyLoyaltyCard[] = [
@@ -29,14 +30,17 @@ const loyaltyCards: MyLoyaltyCard[] = [
     cardStyle: cdCard,
     stampStyle: cdStamp,
     year: 2027,
-    slots: 7,
-    prizeSlots: [4, 7],
-    total: 2,
+    slots: 10,
+    prizeSlots: [4],
+    total: 5,
     stamps: [
       { eventId: 'cd1', eventName: 'Keynote', claimedAt: '2027-06-05T09:00:00Z' },
       { eventId: 'cd2', eventName: 'Workshop', claimedAt: '2027-06-05T12:00:00Z' },
+      { eventId: 'cd3', eventName: 'Charla serverless', claimedAt: '2027-06-05T13:00:00Z' },
+      { eventId: 'cd4', eventName: 'Charla IA', claimedAt: '2027-06-05T16:00:00Z' },
+      { eventId: 'cd5', eventName: 'Cierre', claimedAt: '2027-06-05T18:00:00Z' },
     ],
-    prizes: [],
+    prizes: [{ slot: 4, status: 'pending' }],
   },
   {
     id: 'espetos-2026',
