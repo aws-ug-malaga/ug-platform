@@ -34,6 +34,41 @@ export function installDemoBackend(): void {
     { userId: 'u2', userEmail: 'luis@example.org', loyaltyCardId: 'espetos-2027', slot: 4, unlockedAt: '2027-03-24T19:00:00Z' },
   ];
 
+  // Members and their stamps, per loyalty card
+  type Stamp = { eventId: string; eventName: string; claimedAt: string; byOrganizer?: boolean };
+  const people = [
+    ['u1', 'ana@example.org'],
+    ['u2', 'luis@example.org'],
+    ['u3', 'marta@example.org'],
+    ['u4', 'javi@example.org'],
+  ] as const;
+  const stamps: Record<string, Record<string, Stamp[]>> = { 'espetos-2027': {}, 'community-day-2027': {} };
+  const s = (eventId: string, eventName: string, claimedAt: string): Stamp => ({ eventId, eventName, claimedAt });
+  stamps['espetos-2027'] = {
+    u1: [s('meetup-2027-01', 'Meetup de enero', '2027-01-20T19:10:00Z'), s('meetup-2027-02', 'Meetup de febrero', '2027-02-17T19:05:00Z'),
+      s('taller-cdk', 'Taller de CDK', '2027-03-10T18:30:00Z'), { ...s('manual-a', 'Charla en el meetup', '2027-03-24T19:00:00Z'), byOrganizer: true }],
+    u2: [s('meetup-2027-01', 'Meetup de enero', '2027-01-20T19:20:00Z'), s('meetup-2027-02', 'Meetup de febrero', '2027-02-17T19:00:00Z'),
+      s('taller-cdk', 'Taller de CDK', '2027-03-10T18:40:00Z'), { ...s('manual-b', 'Ayuda en la organización', '2027-03-24T19:00:00Z'), byOrganizer: true }],
+    u3: [s('meetup-2027-02', 'Meetup de febrero', '2027-02-17T19:30:00Z')],
+    u4: [],
+  };
+  stamps['community-day-2027'] = { u1: [s('cd-keynote', 'Keynote', '2027-06-05T09:00:00Z')], u3: [] };
+  const memberList = (card: string) =>
+    Object.entries(stamps[card] ?? {}).map(([userId, list]) => ({
+      userId,
+      userEmail: people.find((x) => x[0] === userId)?.[1],
+      total: list.length,
+      joinedAt: '2027-01-20T19:00:00Z',
+    }));
+  const memberDetail = (card: string, userId: string) => {
+    const list = [...(stamps[card]?.[userId] ?? [])].sort((a, b) => a.claimedAt.localeCompare(b.claimedAt));
+    return {
+      total: list.length,
+      stamps: list,
+      prizes: prizes.filter((p) => p.loyaltyCardId === card && p.userId === userId).map((p) => ({ slot: p.slot, status: 'pending' })),
+    };
+  };
+
   const ok = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   const realFetch = window.fetch.bind(window);
@@ -68,6 +103,22 @@ export function installDemoBackend(): void {
       return ok({});
     }
     if ((m = path.match(/^\/admin\/events\/([^/]+)\/tag-link$/))) return ok({ url: `https://app.example.org/c?t=demo-${m[1]}` });
+    if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members$/))) return ok({ members: memberList(m[1]!) });
+    if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members\/([^/]+)$/))) return ok(memberDetail(m[1]!, m[2]!));
+    if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members\/([^/]+)\/stamps$/))) {
+      const list = (stamps[m[1]!]![m[2]!] ??= []);
+      const eventId = body.eventId ?? `manual-${Date.now().toString(36)}`;
+      if (list.some((x) => x.eventId === eventId)) return ok({ error: 'already-claimed' }, 409);
+      const ev = events[m[1]!]?.find((e) => e.id === body.eventId);
+      list.push({ eventId, eventName: String(ev?.name ?? body.eventName), claimedAt: body.claimedAt, byOrganizer: true });
+      return ok({ total: list.length }, 201);
+    }
+    if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members\/([^/]+)\/stamps\/([^/]+)$/))) {
+      const list = stamps[m[1]!]![m[2]!] ?? [];
+      if (method === 'DELETE') stamps[m[1]!]![m[2]!] = list.filter((x) => x.eventId !== m![3]);
+      else for (const x of list) if (x.eventId === m[3]) x.claimedAt = body.claimedAt;
+      return ok({});
+    }
     if (path === '/admin/prizes/deliver') {
       prizes = prizes.filter((p) => !(p.userId === body.userId && p.slot === body.slot && p.loyaltyCardId === body.loyaltyCardId));
       return ok({});

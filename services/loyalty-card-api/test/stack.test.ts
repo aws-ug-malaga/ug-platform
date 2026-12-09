@@ -22,7 +22,7 @@ describe.each(['example', 'malaga'])('LoyaltyCardApiStack (%s)', (folder) => {
 
   it('protects every API route with Cognito', () => {
     const routes = t.findResources('AWS::ApiGatewayV2::Route');
-    expect(Object.keys(routes).length).toBe(13);
+    expect(Object.keys(routes).length).toBe(18);
     for (const r of Object.values(routes)) expect(r.Properties.AuthorizationType).toBe('JWT');
   });
 

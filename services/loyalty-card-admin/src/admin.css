@@ -228,6 +228,58 @@ body { font-family: var(--adm-body); font-size: 15px; line-height: 1.5; }
 .prize-icon { font-size: 1.4rem; width: 2rem; text-align: center; }
 .adm-event-form { padding-bottom: 1rem; margin-bottom: 0.5rem; border-bottom: 2px dashed var(--adm-line); align-items: end; }
 
+/* ---------------------------------------------------------------- members */
+
+.members-search { margin-bottom: 0.75rem; }
+.members { list-style: none; margin: 0; padding: 0; }
+.members > li { border-top: 2px dashed var(--adm-line); }
+.members > li:first-child { border-top: 0; }
+.adm .member-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font-weight: normal;
+  white-space: normal;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0.6rem 0.25rem;
+}
+.adm .member-row:hover { filter: none; background: color-mix(in srgb, var(--color-text) 5%, transparent); }
+.adm .member-row:active { transform: none; box-shadow: none; }
+.members > li.is-open .member-row { color: var(--color-primary); }
+.meter { display: flex; gap: 3px; }
+.meter i { width: 9px; height: 14px; border: 2px solid var(--adm-line); }
+.meter i.prize { border-color: var(--color-accent); }
+.meter i.on { background: var(--color-primary); border-color: #000; }
+.member-total { font-family: var(--adm-title); font-weight: normal; font-size: 0.7rem; min-width: 3.2rem; text-align: right; }
+.member-detail { padding: 0.25rem 0 1rem; }
+.stamps { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; }
+.stamps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+  padding: 0.5rem;
+  background: var(--color-background);
+  border: 2px solid var(--adm-line);
+}
+.stamps li .row { grid-column: 1 / -1; }
+.stamps li input[type='date'] { width: auto; padding: 0.25rem 0.4rem; }
+.slot-no {
+  display: grid; place-items: center; width: 1.9rem; height: 1.9rem;
+  font-family: var(--adm-title); font-size: 0.65rem;
+  background: var(--color-primary); color: var(--color-surface); border: 2px solid #000;
+}
+.slot-no.prize { background: var(--color-accent); }
+.give-stamp { padding: 0.75rem; border: 2px dashed var(--color-accent); display: grid; gap: 0.5rem; }
+.give-stamp .fields { align-items: end; }
+@media (min-width: 1400px) { .stamps li { grid-template-columns: auto minmax(0, 1fr) auto; } .stamps li .row { grid-column: auto; } }
+
 /* ---------------------------------------------------------------- narrow screens */
 
 @media (max-width: 1050px) {

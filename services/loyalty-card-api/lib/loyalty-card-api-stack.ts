@@ -155,6 +155,11 @@ export class LoyaltyCardApiStack extends Stack {
     route(apigw.HttpMethod.GET, '/admin/events/{id}/tag-link', admin);
     route(apigw.HttpMethod.GET, '/admin/loyalty-cards/{id}/prizes', admin);
     route(apigw.HttpMethod.POST, '/admin/prizes/deliver', admin);
+    route(apigw.HttpMethod.GET, '/admin/loyalty-cards/{id}/members', admin);
+    route(apigw.HttpMethod.GET, '/admin/loyalty-cards/{id}/members/{userId}', admin);
+    route(apigw.HttpMethod.POST, '/admin/loyalty-cards/{id}/members/{userId}/stamps', admin);
+    route(apigw.HttpMethod.POST, '/admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId}', admin);
+    route(apigw.HttpMethod.DELETE, '/admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId}', admin);
 
     publishParam(this, 'UrlParam', param(group.id, 'loyalty-card-api', 'url'), api.apiEndpoint);
 

@@ -320,19 +320,35 @@ function NewLoyaltyCard({ onCancel, onCreated }: { onCancel?: () => void; onCrea
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** How a loyalty card looks in the app, with a few stamps stuck on. */
-function Preview({ card, stamp, design }: { card?: LoyaltyCardStyle; stamp?: StampStyle; design?: LoyaltyCard }) {
+function Preview({
+  card,
+  stamp,
+  design,
+  stamps: real,
+  pending,
+}: {
+  card?: LoyaltyCardStyle;
+  stamp?: StampStyle;
+  design?: LoyaltyCard;
+  stamps?: { eventName: string; claimedAt: string }[];
+  pending?: number[];
+}) {
   const { group } = config();
   const look = design ? loyaltyCardLook(design, group.theme) : undefined;
   const slots = card?.slots ?? design?.slots ?? group.loyaltyCard.slots;
   const prizeSlots =
     card?.prizeSlots ?? (design ? Object.keys(design.prizes ?? {}).map(Number) : group.loyaltyCard.prizeSlots);
   const fallback = loyaltyCardLook({}, group.theme);
-  const stamps = Array.from({ length: Math.min(3, slots) }, (_, i) => ({
-    eventName: `Evento ${i + 1}`,
-    claimedAt: new Date().toISOString(),
-  }));
+  const stamps =
+    real ??
+    Array.from({ length: Math.min(3, slots) }, (_, i) => ({
+      eventName: `Evento ${i + 1}`,
+      claimedAt: new Date().toISOString(),
+    }));
   return (
     <LoyaltyCard3D
+      key={real ? 'member' : 'sample'}
+      pendingPrizeSlots={pending}
       title={design?.name ?? group.name}
       subtitle={design ? String(design.year) : undefined}
       coverImage={card?.coverImage ?? look?.coverImage ?? fallback.coverImage}
@@ -353,6 +369,8 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
   const [link, setLink] = useState<{ label: string; url: string }>();
   const [copied, setCopied] = useState(false);
   const [addingEvent, setAddingEvent] = useState(false);
+  const [member, setMember] = useState<{ info: Member; detail?: MemberDetail }>();
+  const [membersVersion, setMembersVersion] = useState(0);
   const base = `/admin/loyalty-cards/${loyaltyCard.id}`;
   const prizeSlots = Object.keys(loyaltyCard.prizes ?? {}).map(Number).sort((a, b) => a - b);
 
@@ -361,6 +379,7 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
       setEvents([...r.events].sort((a, b) => b.date.localeCompare(a.date))),
     );
     api<{ prizes: Prize[] }>('GET', `${base}/prizes`).then((r) => setPrizes(r.prizes));
+    setMembersVersion((v) => v + 1);
   };
   useEffect(load, [loyaltyCard.id]);
 
@@ -495,6 +514,15 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
             </ul>
           </Panel>
 
+          <Members
+            loyaltyCard={loyaltyCard}
+            events={events}
+            version={membersVersion}
+            selected={member?.info.userId}
+            onSelect={setMember}
+            onChanged={load}
+          />
+
           <Panel title={`Premios pendientes${prizes.length ? ` (${prizes.length})` : ''}`}>
             {prizes.length === 0 && <p className="adm-muted">No hay premios pendientes de entregar.</p>}
             <ul className="prizes">
@@ -528,8 +556,21 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
           </Panel>
         </div>
 
-        <Panel title="La cartilla">
-          <Preview design={loyaltyCard} />
+        <Panel
+          title={member ? `La cartilla de ${memberName(member.info)}` : 'La cartilla'}
+          aside={
+            member && (
+              <button className="small ghost" onClick={() => setMember(undefined)}>
+                Ver ejemplo
+              </button>
+            )
+          }
+        >
+          <Preview
+            design={loyaltyCard}
+            stamps={member?.detail?.stamps}
+            pending={member?.detail?.prizes.filter((p) => p.status === 'pending').map((p) => p.slot)}
+          />
         </Panel>
       </div>
     </div>
@@ -538,3 +579,216 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const monthShort = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1] ?? ''} ${date.slice(0, 4)}`;
+
+// ---------------------------------------------------------------- members
+
+interface Member { userId: string; userEmail?: string; username?: string; total: number; joinedAt?: string }
+interface MemberStamp { eventId: string; eventName: string; claimedAt: string; byOrganizer?: boolean }
+interface MemberDetail { total: number; stamps: MemberStamp[]; prizes: { slot: number; status: string }[] }
+
+const memberName = (m: Member) => m.username ?? m.userEmail ?? m.userId.slice(0, 8);
+const dayOf = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+/** Same time of day, another date (yyyy-mm-dd from a date input). */
+const withDay = (iso: string, day: string) => {
+  const d = new Date(iso);
+  const [y, m, dd] = day.split('-').map(Number);
+  d.setFullYear(y!, m! - 1, dd!);
+  return d.toISOString();
+};
+const STAMP_ERRORS: Record<string, string> = {
+  'already-claimed': 'Ya tiene el sello de ese evento.',
+  'loyalty-card-full': 'La cartilla está llena.',
+  'invalid-date': 'Fecha no válida.',
+};
+
+/** Who joined this loyalty card, how many stamps each one has, and giving or taking stamps by hand. */
+function Members(p: {
+  loyaltyCard: LoyaltyCard;
+  events: Ev[];
+  version: number;
+  selected?: string;
+  onSelect: (m?: { info: Member; detail?: MemberDetail }) => void;
+  onChanged: () => void;
+}) {
+  const { loyaltyCard } = p;
+  const base = `/admin/loyalty-cards/${loyaltyCard.id}/members`;
+  const [members, setMembers] = useState<Member[]>();
+  const [query, setQuery] = useState('');
+  const [detail, setDetail] = useState<MemberDetail>();
+  const [error, setError] = useState<string>();
+  const prizeSlots = Object.keys(loyaltyCard.prizes ?? {}).map(Number);
+
+  useEffect(() => {
+    api<{ members: Member[] }>('GET', base).then((r) =>
+      setMembers([...r.members].sort((a, b) => b.total - a.total || memberName(a).localeCompare(memberName(b)))),
+    );
+  }, [loyaltyCard.id, p.version]);
+
+  const open = async (m: Member) => {
+    setError(undefined);
+    if (p.selected === m.userId) {
+      p.onSelect(undefined);
+      setDetail(undefined);
+      return;
+    }
+    p.onSelect({ info: m });
+    const d = await api<MemberDetail>('GET', `${base}/${m.userId}`);
+    setDetail(d);
+    p.onSelect({ info: m, detail: d });
+  };
+  const run = async (m: Member, call: () => Promise<unknown>) => {
+    setError(undefined);
+    try {
+      await call();
+      const d = await api<MemberDetail>('GET', `${base}/${m.userId}`);
+      setDetail(d);
+      p.onSelect({ info: { ...m, total: d.total }, detail: d });
+      p.onChanged();
+    } catch (err) {
+      setError(err instanceof ApiError ? STAMP_ERRORS[err.code] ?? `Error: ${err.code}` : String(err));
+    }
+  };
+
+  const q = query.trim().toLowerCase();
+  const shown = members?.filter((m) => !q || memberName(m).toLowerCase().includes(q) || m.userEmail?.toLowerCase().includes(q));
+
+  return (
+    <Panel title={`Miembros${members ? ` (${members.length})` : ''}`}>
+      {members && members.length > 5 && (
+        <input className="members-search" placeholder="Buscar por nombre o email" value={query} onChange={(e) => setQuery(e.target.value)} />
+      )}
+      {members?.length === 0 && <p className="adm-muted">Nadie se ha unido todavía. Comparte el QR de unirse.</p>}
+      <ul className="members">
+        {shown?.map((m) => {
+          const isOpen = p.selected === m.userId;
+          return (
+            <li key={m.userId} className={isOpen ? 'is-open' : ''}>
+              <button className="member-row" onClick={() => open(m)} aria-expanded={isOpen}>
+                <span className="ev-text">
+                  <strong>{memberName(m)}</strong>
+                  {m.username && m.userEmail && <span className="adm-muted">{m.userEmail}</span>}
+                </span>
+                <span className="meter" aria-label={`${m.total} de ${loyaltyCard.slots}`}>
+                  {Array.from({ length: loyaltyCard.slots }, (_, i) => (
+                    <i key={i} className={`${i < m.total ? 'on' : ''} ${prizeSlots.includes(i + 1) ? 'prize' : ''}`} />
+                  ))}
+                </span>
+                <strong className="member-total">
+                  {m.total}/{loyaltyCard.slots}
+                </strong>
+              </button>
+              {isOpen && (
+                <div className="member-detail">
+                  {!detail && <p className="adm-muted">Cargando…</p>}
+                  {detail && (
+                    <>
+                      {detail.stamps.length === 0 && <p className="adm-muted">Sin sellos todavía.</p>}
+                      <ol className="stamps">
+                        {detail.stamps.map((s, i) => (
+                          <StampRow
+                            key={s.eventId}
+                            n={i + 1}
+                            stamp={s}
+                            prize={prizeSlots.includes(i + 1)}
+                            onDate={(day) =>
+                              run(m, () => api('POST', `${base}/${m.userId}/stamps/${s.eventId}`, { claimedAt: withDay(s.claimedAt, day) }))
+                            }
+                            onRemove={() => {
+                              if (window.confirm(`¿Quitar el sello "${s.eventName}" a ${memberName(m)}?`))
+                                void run(m, () => api('DELETE', `${base}/${m.userId}/stamps/${s.eventId}`));
+                            }}
+                          />
+                        ))}
+                      </ol>
+                      {detail.stamps.length < loyaltyCard.slots && (
+                        <GiveStamp
+                          events={p.events.filter((ev) => !detail.stamps.some((s) => s.eventId === ev.id))}
+                          onGive={(body) => run(m, () => api('POST', `${base}/${m.userId}/stamps`, body))}
+                        />
+                      )}
+                      {error && <p className="notice error">{error}</p>}
+                    </>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}
+
+function StampRow(p: { n: number; stamp: MemberStamp; prize: boolean; onDate: (day: string) => void; onRemove: () => void }) {
+  const [day, setDay] = useState(dayOf(p.stamp.claimedAt));
+  const changed = day !== dayOf(p.stamp.claimedAt);
+  return (
+    <li>
+      <span className={`slot-no ${p.prize ? 'prize' : ''}`}>{p.n}</span>
+      <span className="ev-text">
+        <strong>{p.stamp.eventName}</strong>
+        <span className="adm-muted">{p.stamp.byOrganizer ? 'Puesto a mano' : 'Con NFC'}</span>
+      </span>
+      <span className="row">
+        <input type="date" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Fecha del sello" />
+        {changed && (
+          <button className="small" onClick={() => p.onDate(day)}>
+            Guardar fecha
+          </button>
+        )}
+        <button className="small ghost" onClick={p.onRemove}>
+          Quitar
+        </button>
+      </span>
+    </li>
+  );
+}
+
+function GiveStamp({ events, onGive }: { events: Ev[]; onGive: (body: { eventId?: string; eventName?: string; claimedAt: string }) => void }) {
+  const [eventId, setEventId] = useState(events[0]?.id ?? '');
+  const [name, setName] = useState('');
+  const [day, setDay] = useState(dayOf(new Date().toISOString()));
+  const manual = eventId === '';
+  const ev = events.find((e) => e.id === eventId);
+  useEffect(() => {
+    if (ev) setDay(ev.date);
+  }, [eventId]);
+  return (
+    <form
+      className="give-stamp"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onGive({ ...(manual ? { eventName: name } : { eventId }), claimedAt: new Date(`${day}T12:00:00`).toISOString() });
+      }}
+    >
+      <span className="adm-kicker">Dar un sello</span>
+      <div className="fields">
+        <label>
+          Evento
+          <select value={eventId} onChange={(e) => setEventId(e.target.value)}>
+            {events.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.name} ({e.date})
+              </option>
+            ))}
+            <option value="">Otro (actividad especial…)</option>
+          </select>
+        </label>
+        {manual && (
+          <label>
+            Motivo
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Charla en el meetup" required />
+          </label>
+        )}
+        <label>
+          Fecha
+          <input type="date" value={day} onChange={(e) => setDay(e.target.value)} required />
+        </label>
+        <button>+ Dar sello</button>
+      </div>
+    </form>
+  );
+}

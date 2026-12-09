@@ -84,3 +84,53 @@ export function planClaim(i: ClaimInput): ClaimPlan {
 
   return { transaction: { TransactItems: items }, newTotal, prizeSlot };
 }
+
+export interface UnstampInput {
+  table: string;
+  userId: string;
+  loyaltyCardId: string;
+  eventId: string;
+  /** Total read from the enrollment just before the transaction (optimistic lock) */
+  currentTotal: number;
+  now: string;
+}
+
+/**
+ * Builds the transaction that takes a stamp away (organisers only):
+ *  1. Delete the stamp, only if the member has it.
+ *  2. Decrement the enrollment total, only if it is still what we read.
+ * A pending prize on the slot that is now empty is removed separately
+ * (only if not delivered yet): see pendingPrizeToDrop.
+ */
+export function planUnstamp(i: UnstampInput): { transaction: TransactWriteCommandInput; newTotal: number } {
+  const newTotal = Math.max(0, i.currentTotal - 1);
+  return {
+    newTotal,
+    transaction: {
+      TransactItems: [
+        {
+          Delete: {
+            TableName: i.table,
+            Key: keys.stamp(i.userId, i.loyaltyCardId, i.eventId),
+            ConditionExpression: 'attribute_exists(PK)',
+          },
+        },
+        {
+          Update: {
+            TableName: i.table,
+            Key: keys.enrollment(i.userId, i.loyaltyCardId),
+            UpdateExpression: 'SET #total = :new, updatedAt = :now',
+            ConditionExpression: 'attribute_exists(PK) AND #total = :current',
+            ExpressionAttributeNames: { '#total': 'total' },
+            ExpressionAttributeValues: { ':new': newTotal, ':current': i.currentTotal, ':now': i.now },
+          },
+        },
+      ],
+    },
+  };
+}
+
+/** The prize slot a member loses when their total drops from `currentTotal`, if any. */
+export function pendingPrizeToDrop(currentTotal: number, prizeSlots: number[]): number | undefined {
+  return prizeSlots.includes(currentTotal) ? currentTotal : undefined;
+}

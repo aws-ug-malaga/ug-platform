@@ -1,5 +1,7 @@
 import { parseLoyaltyCardStyle, parseStampStyle, StyleError } from '@ug-platform/contracts';
-import { GetCommand, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
+import { DeleteCommand, GetCommand, PutCommand, QueryCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { pendingPrizeToDrop, planClaim, planUnstamp } from '../claim.js';
 import { appUrl, ddb, env, publish, tokenKey } from '../aws.js';
 import { fail, groups, json, ORGANIZERS_GROUP, parseBody, type ApiEvent, type ApiResult } from '../http.js';
 import { keys, type EventItem, type LoyaltyCardItem } from '../keys.js';
@@ -18,10 +20,17 @@ import { signToken } from '../tokens.js';
  *   GET  /admin/events/{id}/tag-link         URL to write on the NFC tags
  *   GET  /admin/loyalty-cards/{id}/prizes        pending prizes, with names
  *   POST /admin/prizes/deliver               { userId, loyaltyCardId, slot }
+ *   GET  /admin/loyalty-cards/{id}/members       members who joined, with their total
+ *   GET  /admin/loyalty-cards/{id}/members/{userId}               their stamps and prizes
+ *   POST /admin/loyalty-cards/{id}/members/{userId}/stamps        { eventId?, eventName?, claimedAt? } give a stamp
+ *   POST /admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId}   { claimedAt } change its date
+ *   DELETE /admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId} take it away
  */
 export async function handler(event: ApiEvent): Promise<ApiResult> {
   if (!groups(event).includes(ORGANIZERS_GROUP)) return fail(403, 'organizers-only');
   const id = event.pathParameters?.id ?? '';
+  const memberId = event.pathParameters?.userId ?? '';
+  const stampEvent = event.pathParameters?.eventId ?? '';
   try {
     switch (event.routeKey) {
       case 'GET /admin/loyalty-cards':
@@ -42,6 +51,16 @@ export async function handler(event: ApiEvent): Promise<ApiResult> {
         return json(200, { prizes: await queryIndex(`PRIZES#${id}`, 'pending#') });
       case 'POST /admin/prizes/deliver':
         return await deliverPrize(event);
+      case 'GET /admin/loyalty-cards/{id}/members':
+        return await listMembers(id);
+      case 'GET /admin/loyalty-cards/{id}/members/{userId}':
+        return await getMember(id, memberId);
+      case 'POST /admin/loyalty-cards/{id}/members/{userId}/stamps':
+        return await giveStamp(id, memberId, event);
+      case 'POST /admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId}':
+        return await setStampDate(id, memberId, stampEvent, event);
+      case 'DELETE /admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId}':
+        return await takeStamp(id, memberId, stampEvent);
       default:
         return fail(404, 'not-found');
     }
@@ -161,6 +180,187 @@ async function deliverPrize(event: ApiEvent): Promise<ApiResult> {
   );
   await publish('Prize Delivered', { groupId: env.groupId, loyaltyCardId: b.loyaltyCardId, userId: b.userId, slot: b.slot, at: now });
   return json(200, { delivered: true });
+}
+
+// ---------------------------------------------------------------- members and their stamps
+
+async function listMembers(loyaltyCardId: string): Promise<ApiResult> {
+  const enrollments = await queryIndexAll(`LOYALTY_CARD#${loyaltyCardId}`, 'USER#');
+  const members = enrollments
+    .filter((e) => e.type === 'enrollment')
+    .map((e) => ({
+      userId: String(e.PK).slice('USER#'.length),
+      userEmail: e.userEmail as string | undefined,
+      username: e.username as string | undefined,
+      total: Number(e.total ?? 0),
+      joinedAt: e.joinedAt as string | undefined,
+    }));
+  return json(200, { members });
+}
+
+async function memberItems(loyaltyCardId: string, userId: string) {
+  const res = await ddb.send(
+    new QueryCommand({
+      TableName: env.table,
+      KeyConditionExpression: 'PK = :pk',
+      ExpressionAttributeValues: { ':pk': keys.user(userId) },
+    }),
+  );
+  const items = res.Items ?? [];
+  return {
+    enrollment: items.find((i) => i.type === 'enrollment' && i.loyaltyCardId === loyaltyCardId),
+    stamps: items
+      .filter((i) => i.type === 'stamp' && i.loyaltyCardId === loyaltyCardId)
+      .map((s) => ({ eventId: s.eventId as string, eventName: s.eventName as string, claimedAt: s.claimedAt as string, byOrganizer: !!s.byOrganizer }))
+      .sort((a, b) => a.claimedAt.localeCompare(b.claimedAt)),
+    prizes: items
+      .filter((i) => i.type === 'prize' && i.loyaltyCardId === loyaltyCardId)
+      .map((p) => ({ slot: p.slot as number, status: p.status as string })),
+  };
+}
+
+async function getMember(loyaltyCardId: string, userId: string): Promise<ApiResult> {
+  const m = await memberItems(loyaltyCardId, userId);
+  if (!m.enrollment) return fail(404, 'member-not-found');
+  return json(200, { total: Number(m.enrollment.total ?? 0), stamps: m.stamps, prizes: m.prizes });
+}
+
+const validDate = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
+
+/** An organiser gives a stamp by hand: for one of the loyalty card's events, or a one-off ("manual"). */
+async function giveStamp(loyaltyCardId: string, userId: string, event: ApiEvent): Promise<ApiResult> {
+  const b = parseBody<{ eventId?: string; eventName?: string; claimedAt?: string }>(event) ?? {};
+  const loyaltyCard = (await ddb.send(new GetCommand({ TableName: env.table, Key: keys.loyaltyCard(loyaltyCardId) })))
+    .Item as LoyaltyCardItem | undefined;
+  if (!loyaltyCard) return fail(404, 'loyalty-card-not-found');
+  let eventId: string;
+  let eventName: string;
+  if (b.eventId) {
+    const ev = (await ddb.send(new GetCommand({ TableName: env.table, Key: keys.event(b.eventId) }))).Item as EventItem | undefined;
+    if (!ev || ev.loyaltyCardId !== loyaltyCardId) return fail(404, 'event-not-found');
+    eventId = ev.id;
+    eventName = ev.name;
+  } else {
+    if (!b.eventName?.trim()) return fail(400, 'invalid-stamp');
+    eventId = `manual-${Date.now().toString(36)}`;
+    eventName = b.eventName.trim().slice(0, 80);
+  }
+  if (b.claimedAt !== undefined && !validDate(b.claimedAt)) return fail(400, 'invalid-date');
+  const claimedAt = b.claimedAt ? new Date(b.claimedAt).toISOString() : new Date().toISOString();
+  const prizeSlots = Object.keys(loyaltyCard.prizes ?? {}).map(Number);
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const enrollment = (
+      await ddb.send(new GetCommand({ TableName: env.table, Key: keys.enrollment(userId, loyaltyCardId), ConsistentRead: true }))
+    ).Item;
+    if (!enrollment) return fail(404, 'member-not-found');
+    const total = Number(enrollment.total ?? 0);
+    if (total >= loyaltyCard.slots) return fail(409, 'loyalty-card-full');
+    const plan = planClaim({
+      table: env.table,
+      userId,
+      userEmail: enrollment.userEmail,
+      loyaltyCardId,
+      eventId,
+      eventName,
+      currentTotal: total,
+      prizeSlots,
+      now: claimedAt,
+    });
+    // Mark it so it can be told apart from one claimed with NFC.
+    plan.transaction.TransactItems![0]!.Put!.Item!.byOrganizer = true;
+    try {
+      await ddb.send(new TransactWriteCommand(plan.transaction));
+      const base = { groupId: env.groupId, loyaltyCardId, userId, at: new Date().toISOString() };
+      await publish('Stamp Claimed', { ...base, eventId, total: plan.newTotal });
+      if (plan.prizeSlot !== undefined) await publish('Prize Earned', { ...base, slot: plan.prizeSlot });
+      return json(201, { eventId, total: plan.newTotal, prize: plan.prizeSlot !== undefined });
+    } catch (err) {
+      if (!(err instanceof TransactionCanceledException)) throw err;
+      const [stampReason, enrollmentReason] = err.CancellationReasons ?? [];
+      if (stampReason?.Code === 'ConditionalCheckFailed') return fail(409, 'already-claimed');
+      if (enrollmentReason?.Code === 'ConditionalCheckFailed') continue;
+      throw err;
+    }
+  }
+  return fail(409, 'try-again');
+}
+
+async function setStampDate(loyaltyCardId: string, userId: string, eventId: string, event: ApiEvent): Promise<ApiResult> {
+  const b = parseBody<{ claimedAt?: string }>(event);
+  if (!validDate(b?.claimedAt)) return fail(400, 'invalid-date');
+  const claimedAt = new Date(b.claimedAt).toISOString();
+  await ddb.send(
+    new UpdateCommand({
+      TableName: env.table,
+      Key: keys.stamp(userId, loyaltyCardId, eventId),
+      UpdateExpression: 'SET claimedAt = :d, editedAt = :now',
+      ConditionExpression: 'attribute_exists(PK)',
+      ExpressionAttributeValues: { ':d': claimedAt, ':now': new Date().toISOString() },
+    }),
+  );
+  return json(200, { eventId, claimedAt });
+}
+
+async function takeStamp(loyaltyCardId: string, userId: string, eventId: string): Promise<ApiResult> {
+  const loyaltyCard = (await ddb.send(new GetCommand({ TableName: env.table, Key: keys.loyaltyCard(loyaltyCardId) })))
+    .Item as LoyaltyCardItem | undefined;
+  const prizeSlots = Object.keys(loyaltyCard?.prizes ?? {}).map(Number);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const enrollment = (
+      await ddb.send(new GetCommand({ TableName: env.table, Key: keys.enrollment(userId, loyaltyCardId), ConsistentRead: true }))
+    ).Item;
+    if (!enrollment) return fail(404, 'member-not-found');
+    const total = Number(enrollment.total ?? 0);
+    const plan = planUnstamp({ table: env.table, userId, loyaltyCardId, eventId, currentTotal: total, now: new Date().toISOString() });
+    try {
+      await ddb.send(new TransactWriteCommand(plan.transaction));
+    } catch (err) {
+      if (!(err instanceof TransactionCanceledException)) throw err;
+      const [stampReason, enrollmentReason] = err.CancellationReasons ?? [];
+      if (stampReason?.Code === 'ConditionalCheckFailed') return fail(404, 'stamp-not-found');
+      if (enrollmentReason?.Code === 'ConditionalCheckFailed') continue;
+      throw err;
+    }
+    // The slot that is now empty no longer earns its prize, unless it was already handed over.
+    const slot = pendingPrizeToDrop(total, prizeSlots);
+    if (slot !== undefined) {
+      await ddb
+        .send(
+          new DeleteCommand({
+            TableName: env.table,
+            Key: keys.prize(userId, loyaltyCardId, slot),
+            ConditionExpression: '#s = :p',
+            ExpressionAttributeNames: { '#s': 'status' },
+            ExpressionAttributeValues: { ':p': 'pending' },
+          }),
+        )
+        .catch((e: Error) => {
+          if (e.name !== 'ConditionalCheckFailedException') throw e;
+        });
+    }
+    return json(200, { total: plan.newTotal });
+  }
+  return fail(409, 'try-again');
+}
+
+async function queryIndexAll(pk: string, skPrefix: string) {
+  const out: Record<string, any>[] = [];
+  let ExclusiveStartKey: Record<string, any> | undefined;
+  do {
+    const res = await ddb.send(
+      new QueryCommand({
+        TableName: env.table,
+        IndexName: 'GSI1',
+        KeyConditionExpression: 'GSI1PK = :pk AND begins_with(GSI1SK, :sk)',
+        ExpressionAttributeValues: { ':pk': pk, ':sk': skPrefix },
+        ExclusiveStartKey,
+      }),
+    );
+    out.push(...(res.Items ?? []));
+    ExclusiveStartKey = res.LastEvaluatedKey;
+  } while (ExclusiveStartKey);
+  return out;
 }
 
 async function queryIndex(pk: string, skPrefix?: string) {

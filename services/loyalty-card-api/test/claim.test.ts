@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planClaim } from '../src/claim.js';
+import { pendingPrizeToDrop, planClaim, planUnstamp } from '../src/claim.js';
 import { isWindowOpen, type EventItem } from '../src/keys.js';
 
 const base = {
@@ -55,5 +55,22 @@ describe('prize owner', () => {
     const plan = planClaim({ ...base, userEmail: 'ana@example.com', currentTotal: 6 });
     expect(plan.prizeSlot).toBe(7);
     expect(plan.transaction.TransactItems![2]!.Put!.Item).toMatchObject({ userEmail: 'ana@example.com' });
+  });
+});
+
+describe('planUnstamp', () => {
+  it('deletes the stamp and decrements the total with an optimistic lock', () => {
+    const plan = planUnstamp({ table: 'T', userId: 'u1', loyaltyCardId: 'p2027', eventId: 'e1', currentTotal: 4, now: base.now });
+    expect(plan.newTotal).toBe(3);
+    const [del, upd] = plan.transaction.TransactItems!;
+    expect(del!.Delete!.Key).toEqual({ PK: 'USER#u1', SK: 'STAMP#p2027#e1' });
+    expect(del!.Delete!.ConditionExpression).toBe('attribute_exists(PK)');
+    expect(upd!.Update!.ExpressionAttributeValues).toMatchObject({ ':current': 4, ':new': 3 });
+  });
+
+  it('drops the pending prize of the slot that is now empty', () => {
+    expect(pendingPrizeToDrop(4, [4, 7])).toBe(4);
+    expect(pendingPrizeToDrop(5, [4, 7])).toBeUndefined();
+    expect(pendingPrizeToDrop(4, [4])).toBe(4);
   });
 });
