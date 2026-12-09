@@ -1,0 +1,14 @@
+/*
+ * ESPETO 2027
+ * Stamp style made with the loyalty-card-art skill (ug-skills, plugin ug-loyalty-card).
+ * Upload it in the admin panel when you create the loyalty card. Do not edit by hand:
+ * change art.json and run `art.py css` again.
+ */
+.ug-stamp {
+  --st-version: 1;
+  --st-year: 2027;
+  --st-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAlCAYAAABcZvm2AAABZElEQVR42mP8////fwY6ABZSFF++/ZhsixgJ+UhYUpGBgYGB4e3z+2Rbcvn2YwYmYhRmWHBQHHRMDHQCJFk09+hTOI2Lja4WDv4TAEISCv+rAjQwxOcceQLH2OSQwaVbj/5TFHTJ1tJEizNRagkuy/BahC+fwJI5xfno8u3HDLqqsngNheUlYUlFhrfP75OUgVmwufzt8/sMlb0LUcQf3bjMUNm7kGFWTwNDWkkDXBzmOIIAOWXAUtmnrz/+f/r64/+lBVEYbCEJhf8VPQtQ9BADMCxCTtboGFmOVIuYaBHxNIkjosFoHI3G0WgcjcYRbotgGrFZiK3NQFFi0FWVxVu/oFd0RNdF+NoM2GpPUgwm2iKYoc82aDAwMDAwvPQMpKj9jbcVBDO8rkKBQaDhB+1aquLb18PZHxoobH/jSiXI+Qo51ZGS0nAmb1xNYnLyDTog2BGjpF9EdI+PknxDco+PWgAAU5TYIHeyugQAAAAASUVORK5CYII=");
+  aspect-ratio: 624 / 888;
+  background: var(--st-image) center / contain no-repeat;
+  image-rendering: pixelated;
+}

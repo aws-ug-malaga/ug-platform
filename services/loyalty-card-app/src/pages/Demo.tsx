@@ -1,5 +1,9 @@
-import { config } from '@ug-platform/web-common';
+import { config, loyaltyCardLook } from '@ug-platform/web-common';
 import { LoyaltyCardShelf, type MyLoyaltyCard } from './Home';
+// A special loyalty card with its own style, made with the loyalty-card-art skill:
+//   art.py css examples/malaga/art.json --year 2027 --id community-day --year-color B --set coverSubtitle="COMMUNITY DAY"
+import cdStamp from './demo/espeto_2027_community-day.css?raw';
+import cdCard from './demo/cartilla_community-day_2027.css?raw';
 
 /** Fake data to try the 3D loyalty card locally: npm run dev -w app, then /demo. Dev builds only. */
 const loyaltyCards: MyLoyaltyCard[] = [
@@ -22,6 +26,8 @@ const loyaltyCards: MyLoyaltyCard[] = [
   {
     id: 'community-day-2027',
     name: 'Community Day 2027',
+    cardStyle: cdCard,
+    stampStyle: cdStamp,
     year: 2027,
     slots: 7,
     prizeSlots: [4, 7],
@@ -53,8 +59,12 @@ const loyaltyCards: MyLoyaltyCard[] = [
 
 export function Demo() {
   // Use this group's slots and prizes so the demo matches its printed layout.
-  const { slots, prizeSlots } = config().group.loyaltyCard;
+  const { group } = config();
   const list = loyaltyCards.map((p) => {
+    // A loyalty card with its own style brings its own slots.
+    const own = loyaltyCardLook(p, group.theme);
+    const slots = own.slots ?? group.loyaltyCard.slots;
+    const prizeSlots = own.prizeSlots ?? group.loyaltyCard.prizeSlots;
     const stamps = p.stamps.slice(0, slots);
     // Prizes this demo member has unlocked: the last one is still pending, older ones delivered.
     const won = prizeSlots.filter((s) => s <= stamps.length);

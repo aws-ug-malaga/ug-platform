@@ -42,8 +42,14 @@ export interface LoyaltyCardItem {
   slots: number;
   /** slot -> prize name. ADMIN ONLY: never return this to a member. */
   prizes: Record<string, string>;
+  /**
+   * Per-loyalty-card design, as the CSS files made by the loyalty-card-art skill
+   * (see @ug-platform/contracts loyalty-card-style). Pictures are inside.
+   */
+  cardStyle?: string;
+  stampStyle?: string;
+  /** Older per-loyalty-card design: file names inside the group's assets/. Default: the group theme. */
   stampImage?: string;
-  /** Per-loyalty-card design, file names inside the group's assets/. Default: the group theme. */
   coverImage?: string;
   interiorImage?: string;
   active: boolean;

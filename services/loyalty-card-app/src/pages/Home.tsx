@@ -1,16 +1,13 @@
 import { useAuthenticator } from '@aws-amplify/ui-react';
-import { LoyaltyCard3D, LoyaltyCardShelf3D, api, assetUrl, config, t } from '@ug-platform/web-common';
+import { LoyaltyCard3D, LoyaltyCardShelf3D, api, config, loyaltyCardLook, t, type LoyaltyCardDesign } from '@ug-platform/web-common';
 import { deleteUser } from 'aws-amplify/auth';
 import { useEffect, useState } from 'react';
 
-export interface MyLoyaltyCard {
+export interface MyLoyaltyCard extends LoyaltyCardDesign {
   id: string;
   name?: string;
   year?: number;
   slots?: number;
-  stampImage?: string;
-  coverImage?: string;
-  interiorImage?: string;
   prizeSlots: number[];
   total: number;
   stamps: { eventId: string; eventName: string; claimedAt: string }[];
@@ -54,9 +51,8 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
 
   const stamps = [...selected.stamps].sort((a, b) => a.claimedAt.localeCompare(b.claimedAt));
   const pending = selected.prizes.filter((x) => x.status === 'pending').map((x) => x.slot);
-  // The theme layout matches the theme interior. A loyalty card with its own interior
-  // uses the same layout (keep the same print template across years).
-  const interior = selected.interiorImage ?? theme.loyaltyCardInterior;
+  // Its own style (CSS from the loyalty-card-art skill, uploaded in the admin panel) or the group's.
+  const look = loyaltyCardLook(selected, theme);
 
   return (
     <>
@@ -69,14 +65,14 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
         key={selected.id}
         title={selected.name ?? group.name}
         subtitle={selected.year ? String(selected.year) : undefined}
-        coverImage={assetUrl(selected.coverImage ?? theme.loyaltyCardCover)}
-        interiorImage={assetUrl(interior)}
-        layout={interior ? theme.loyaltyCardLayout : undefined}
-        slots={selected.slots ?? group.loyaltyCard.slots}
+        coverImage={look.coverImage}
+        interiorImage={look.interiorImage}
+        layout={look.layout}
+        slots={selected.slots ?? look.slots ?? group.loyaltyCard.slots}
         prizeSlots={selected.prizeSlots}
         stamps={stamps}
         pendingPrizeSlots={pending}
-        stampImage={assetUrl(selected.stampImage ?? theme.stampImage)}
+        stampImage={look.stampImage}
         labels={{ open: t('open'), close: t('close'), flip: t('flip'), reset: t('reset'), hint: t('hint3d') }}
       />
 
@@ -88,7 +84,7 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
               id: p.id,
               title: p.name ?? p.id,
               subtitle: p.year ? String(p.year) : undefined,
-              coverImage: assetUrl(p.coverImage ?? theme.loyaltyCardCover),
+              coverImage: loyaltyCardLook(p, theme).coverImage,
               count: p.total,
               total: p.slots ?? group.loyaltyCard.slots,
               prize: p.prizes.some((x) => x.status === 'pending'),

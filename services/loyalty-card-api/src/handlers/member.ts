@@ -41,6 +41,8 @@ async function getMe(user: string): Promise<ApiResult> {
         year: p?.year,
         kind: p?.kind,
         slots: p?.slots,
+        cardStyle: p?.cardStyle,
+        stampStyle: p?.stampStyle,
         stampImage: p?.stampImage,
         coverImage: p?.coverImage,
         interiorImage: p?.interiorImage,

@@ -1,3 +1,4 @@
+import { parseLoyaltyCardStyle, parseStampStyle, StyleError } from '@ug-platform/contracts';
 import { GetCommand, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { appUrl, ddb, env, publish, tokenKey } from '../aws.js';
 import { fail, groups, json, ORGANIZERS_GROUP, parseBody, type ApiEvent, type ApiResult } from '../http.js';
@@ -9,7 +10,7 @@ import { signToken } from '../tokens.js';
  * user is in the Cognito group "organizers".
  *
  *   GET  /admin/loyalty-cards
- *   POST /admin/loyalty-cards                    { id, name, year, kind, slots?, prizes? }
+ *   POST /admin/loyalty-cards                    { id, name, year, kind, slots?, prizes?, cardStyle?, stampStyle? }
  *   GET  /admin/loyalty-cards/{id}/events
  *   POST /admin/loyalty-cards/{id}/events        { id, name, kind, date, windowStart?, windowEnd? }
  *   POST /admin/events/{id}/window           { open: boolean }
@@ -46,6 +47,7 @@ export async function handler(event: ApiEvent): Promise<ApiResult> {
     }
   } catch (err) {
     if ((err as Error).name === 'ConditionalCheckFailedException') return fail(409, 'conflict');
+    if (err instanceof StyleError) return fail(400, err.code);
     console.error(JSON.stringify({ route: event.routeKey, error: String(err) }));
     return fail(500, 'internal');
   }
@@ -56,9 +58,15 @@ const ID = /^[a-z0-9-]{2,40}$/;
 async function createLoyaltyCard(event: ApiEvent): Promise<ApiResult> {
   const b = parseBody<Partial<LoyaltyCardItem>>(event);
   if (!b?.id || !ID.test(b.id) || !b.name || !b.year) return fail(400, 'invalid-loyalty-card');
-  const slots = b.slots ?? env.defaultSlots;
+  // A style from the loyalty-card-art skill brings its own slots and prize slots.
+  const style = typeof b.cardStyle === 'string' && b.cardStyle ? parseLoyaltyCardStyle(b.cardStyle) : undefined;
+  if (typeof b.stampStyle === 'string' && b.stampStyle) parseStampStyle(b.stampStyle);
+  const slots = style?.slots ?? b.slots ?? env.defaultSlots;
+  const prizeSlots = style?.prizeSlots ?? env.defaultPrizeSlots;
   // Default prizes come from group.json as slot numbers only; organisers name them here.
-  const prizes = b.prizes ?? Object.fromEntries(env.defaultPrizeSlots.map((s) => [String(s), 'Prize']));
+  const prizes = b.prizes ?? Object.fromEntries(prizeSlots.map((s) => [String(s), 'Prize']));
+  if (style && Object.keys(prizes).map(Number).sort((x, y) => x - y).join() !== [...prizeSlots].sort((x, y) => x - y).join())
+    return fail(400, 'prizes-do-not-match-style');
   const item: LoyaltyCardItem = {
     id: b.id,
     name: b.name,
@@ -66,6 +74,8 @@ async function createLoyaltyCard(event: ApiEvent): Promise<ApiResult> {
     kind: b.kind ?? 'annual',
     slots,
     prizes,
+    cardStyle: b.cardStyle || undefined,
+    stampStyle: b.stampStyle || undefined,
     stampImage: b.stampImage,
     coverImage: b.coverImage,
     interiorImage: b.interiorImage,

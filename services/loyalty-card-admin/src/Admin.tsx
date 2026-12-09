@@ -1,8 +1,22 @@
 import { useAuthenticator } from '@aws-amplify/ui-react';
-import { ApiError, api, config } from '@ug-platform/web-common';
-import { useEffect, useState, type FormEvent } from 'react';
+import {
+  parseLoyaltyCardStyle,
+  parseStampStyle,
+  StyleError,
+  type LoyaltyCardStyle,
+  type StampStyle,
+} from '@ug-platform/contracts';
+import { ApiError, LoyaltyCard3D, api, config } from '@ug-platform/web-common';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 
-interface LoyaltyCard { id: string; name: string; year: number; slots: number; prizes: Record<string, string> }
+interface LoyaltyCard {
+  id: string;
+  name: string;
+  year: number;
+  slots: number;
+  prizes: Record<string, string>;
+  cardStyle?: string;
+}
 interface Ev { id: string; name: string; date: string; open: boolean }
 interface Prize { userId: string; userEmail?: string; loyaltyCardId: string; slot: number; unlockedAt: string }
 
@@ -18,6 +32,11 @@ export function Admin() {
   const [loyaltyCards, setLoyaltyCards] = useState<LoyaltyCard[]>();
   const [selected, setSelected] = useState<LoyaltyCard>();
   const [error, setError] = useState<string>();
+  // Styles made with the loyalty-card-art skill (art.py css): the CSS text and what it says.
+  const [cardStyle, setCardStyle] = useState<{ css: string; style: LoyaltyCardStyle }>();
+  const [stampStyle, setStampStyle] = useState<{ css: string; style: StampStyle }>();
+  const [formError, setFormError] = useState<string>();
+  const prizeSlots = cardStyle?.style.prizeSlots ?? config().group.loyaltyCard.prizeSlots;
 
   const load = () =>
     api<{ loyaltyCards: LoyaltyCard[] }>('GET', '/admin/loyalty-cards')
@@ -27,25 +46,48 @@ export function Admin() {
 
   async function createLoyaltyCard(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const year = Number(f.get('year'));
     // Prize names stay in DynamoDB, visible only here.
-    const prizes = Object.fromEntries(
-      config().group.loyaltyCard.prizeSlots.map((s) => [String(s), String(f.get(`prize-${s}`) ?? '')]),
-    );
-    // Optional per-loyalty-card design (file names in the group's assets/). Empty = group default.
-    const file = (k: string) => String(f.get(k) ?? '').trim() || undefined;
-    await api('POST', '/admin/loyalty-cards', {
-      id: f.get('id'),
-      name: f.get('name'),
-      year,
-      kind: f.get('kind'),
-      prizes,
-      stampImage: file('stampImage'),
-      coverImage: file('coverImage'),
-      interiorImage: file('interiorImage'),
-    });
+    const prizes = Object.fromEntries(prizeSlots.map((s) => [String(s), String(f.get(`prize-${s}`) ?? '')]));
+    setFormError(undefined);
+    try {
+      await api('POST', '/admin/loyalty-cards', {
+        id: f.get('id'),
+        name: f.get('name'),
+        year,
+        kind: f.get('kind'),
+        prizes,
+        // Optional own look. Without it the loyalty card uses the group design (group.json).
+        slots: cardStyle?.style.slots,
+        cardStyle: cardStyle?.css,
+        stampStyle: stampStyle?.css,
+      });
+    } catch (err) {
+      setFormError(err instanceof ApiError ? err.code : String(err));
+      return;
+    }
+    form.reset();
+    setCardStyle(undefined);
+    setStampStyle(undefined);
     await load();
+  }
+
+  async function readStyle(e: ChangeEvent<HTMLInputElement>, kind: 'card' | 'stamp') {
+    const file = e.target.files?.[0];
+    setFormError(undefined);
+    if (kind === 'card') setCardStyle(undefined);
+    else setStampStyle(undefined);
+    if (!file) return;
+    const css = await file.text();
+    try {
+      if (kind === 'card') setCardStyle({ css, style: parseLoyaltyCardStyle(css) });
+      else setStampStyle({ css, style: parseStampStyle(css) });
+    } catch (err) {
+      e.target.value = '';
+      setFormError(err instanceof StyleError ? STYLE_ERRORS[err.code] ?? err.code : String(err));
+    }
   }
 
   if (error === 'organizers-only') return <p className="notice">Tu usuario no está en el grupo "organizers".</p>;
@@ -57,7 +99,7 @@ export function Admin() {
         <ul>
           {loyaltyCards?.map((p) => (
             <li key={p.id}>
-              <button onClick={() => setSelected(p)}>{p.name}</button> ({p.year})
+              <button onClick={() => setSelected(p)}>{p.name}</button> ({p.year}){p.cardStyle && ' · estilo propio'}
             </li>
           ))}
         </ul>
@@ -69,18 +111,67 @@ export function Admin() {
             <option value="annual">Anual</option>
             <option value="special">Especial</option>
           </select>
-          {config().group.loyaltyCard.prizeSlots.map((s) => (
+          <fieldset>
+            <legend>Estilo (opcional)</legend>
+            <p>
+              Los dos CSS que saca la skill <code>loyalty-card-art</code> (<code>art.py css</code>). Sin ellos se usa
+              el diseño del grupo.
+            </p>
+            <label>
+              Estilo de la cartilla (p.ej. cartilla_2028.css){' '}
+              <input type="file" accept=".css,text/css" onChange={(e) => readStyle(e, 'card')} />
+            </label>
+            <label>
+              Estilo del {config().group.stamp.singular} (p.ej. {config().group.stamp.singular}_2028.css){' '}
+              <input type="file" accept=".css,text/css" onChange={(e) => readStyle(e, 'stamp')} />
+            </label>
+            {cardStyle && (
+              <p>
+                {cardStyle.style.slots} casillas, premio en {cardStyle.style.prizeSlots.join(', ') || 'ninguna'}
+                {cardStyle.style.year && ` · ${cardStyle.style.year}`}
+              </p>
+            )}
+            {(cardStyle || stampStyle) && <StylePreview card={cardStyle?.style} stamp={stampStyle?.style} />}
+          </fieldset>
+          {prizeSlots.map((s) => (
             <input key={s} name={`prize-${s}`} placeholder={`Premio casilla ${s}`} required />
           ))}
-          <input name="stampImage" placeholder="Espeto (p.ej. espeto_2028.png)" />
-          <input name="coverImage" placeholder="Exterior (p.ej. cartilla_2028_exterior.png)" />
-          <input name="interiorImage" placeholder="Interior (p.ej. cartilla_2028_interior.png)" />
+          {formError && <p className="notice">{formError}</p>}
           <button>Crear cartilla</button>
         </form>
       </section>
       {selected && <LoyaltyCardDetail loyaltyCard={selected} />}
       <button onClick={signOut}>Salir</button>
     </>
+  );
+}
+
+const STYLE_ERRORS: Record<string, string> = {
+  'style-not-found': 'Ese fichero no es un estilo de cartilla o de sello de la skill (¿los has cambiado de casilla?).',
+  'style-too-big': 'El estilo es demasiado grande.',
+  'style-newer-version': 'El estilo es de una versión más nueva de la skill: actualiza el panel.',
+};
+
+/** How the new loyalty card will look in the app, with a few stamps stuck on. */
+function StylePreview({ card, stamp }: { card?: LoyaltyCardStyle; stamp?: StampStyle }) {
+  const { group } = config();
+  const slots = card?.slots ?? group.loyaltyCard.slots;
+  const stamps = Array.from({ length: Math.min(3, slots) }, (_, i) => ({
+    eventName: `Evento ${i + 1}`,
+    claimedAt: new Date().toISOString(),
+  }));
+  return (
+    <LoyaltyCard3D
+      title={group.name}
+      coverImage={card?.coverImage}
+      interiorImage={card?.interiorImage}
+      layout={card?.layout}
+      slots={slots}
+      prizeSlots={card?.prizeSlots ?? group.loyaltyCard.prizeSlots}
+      stamps={stamps}
+      stampImage={stamp?.image}
+      labels={{ open: 'Abrir', close: 'Cerrar', flip: 'Dar la vuelta', reset: 'Inicio', hint: 'Toca para abrirla, arrastra para girarla' }}
+    />
   );
 }
 

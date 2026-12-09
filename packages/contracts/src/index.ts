@@ -88,3 +88,5 @@ export interface LoyaltyCardEvents {
   'Prize Delivered': PrizeDelivered;
 }
 export type LoyaltyCardEventType = keyof LoyaltyCardEvents;
+
+export * from './loyalty-card-style.js';
