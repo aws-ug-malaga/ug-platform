@@ -24,7 +24,7 @@ import { signToken } from '../tokens.js';
  *   GET  /admin/loyalty-cards/{id}/members       members who joined, with their total
  *   POST /admin/loyalty-cards/{id}/members       { userId, userEmail? } give the loyalty card (no QR needed)
  *   DELETE /admin/loyalty-cards/{id}/members/{userId}             take it away, with its stamps and prizes
- *   GET  /admin/users?q=<email start>            registered members, to give them a loyalty card
+ *   GET  /admin/users?q=<email or username start>  registered members, to give them a loyalty card
  *   GET  /admin/loyalty-cards/{id}/members/{userId}               their stamps and prizes
  *   POST /admin/loyalty-cards/{id}/members/{userId}/stamps        { eventId?, eventName?, claimedAt? } give a stamp
  *   POST /admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId}   { claimedAt } change its date
@@ -210,18 +210,26 @@ async function listMembers(loyaltyCardId: string): Promise<ApiResult> {
 
 const cognito = new CognitoIdentityProviderClient({});
 
-/** Registered members whose email starts with q (Cognito ListUsers, at most 20). */
+/** Registered members whose email or username starts with q (Cognito ListUsers, at most 20 each). */
 async function findUsers(q: string): Promise<ApiResult> {
   const query = q.trim().toLowerCase().replace(/["\\]/g, '');
   if (query.length < 2) return json(200, { users: [] });
-  const res = await cognito.send(
-    new ListUsersCommand({ UserPoolId: env.userPoolId, Filter: `email ^= "${query}"`, Limit: 20 }),
+  const filters = query.includes('@') ? ['email'] : ['email', 'username'];
+  const found = await Promise.all(
+    filters.map((f) =>
+      cognito.send(new ListUsersCommand({ UserPoolId: env.userPoolId, Filter: `${f} ^= "${query}"`, Limit: 20 })),
+    ),
   );
-  const attr = (u: NonNullable<typeof res.Users>[number], name: string) => u.Attributes?.find((a) => a.Name === name)?.Value;
-  const users = (res.Users ?? [])
-    .map((u) => ({ userId: attr(u, 'sub') ?? '', userEmail: attr(u, 'email'), username: attr(u, 'preferred_username') }))
-    .filter((u) => u.userId);
-  return json(200, { users });
+  const byId = new Map<string, { userId: string; userEmail?: string; username?: string }>();
+  for (const u of found.flatMap((r) => r.Users ?? [])) {
+    const attr = (name: string) => u.Attributes?.find((a) => a.Name === name)?.Value;
+    const sub = attr('sub');
+    if (!sub) continue;
+    // With username sign-in the Cognito username is the one the member chose; otherwise it is the sub.
+    const username = attr('preferred_username') ?? (u.Username && u.Username !== sub ? u.Username : undefined);
+    byId.set(sub, { userId: sub, userEmail: attr('email'), username });
+  }
+  return json(200, { users: [...byId.values()] });
 }
 
 /** Give a loyalty card to a registered member, as if they had scanned the join QR. */

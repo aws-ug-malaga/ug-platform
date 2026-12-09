@@ -777,8 +777,8 @@ function AddMember({ isMember, onAdd }: { isMember: (userId: string) => boolean;
   return (
     <div className="add-member">
       <span className="adm-kicker">Dar la cartilla a alguien registrado</span>
-      <input autoFocus placeholder="Empieza a escribir su email" value={q} onChange={(e) => setQ(e.target.value)} />
-      {users?.length === 0 && <p className="adm-muted">Nadie con ese email. Tiene que haberse registrado en la app antes.</p>}
+      <input autoFocus placeholder="Empieza a escribir su email o nombre de usuario" value={q} onChange={(e) => setQ(e.target.value)} />
+      {users?.length === 0 && <p className="adm-muted">No hay nadie así. Tiene que haberse registrado antes en la app.</p>}
       <ul className="user-results">
         {users?.map((u) => {
           const already = isMember(u.userId);
