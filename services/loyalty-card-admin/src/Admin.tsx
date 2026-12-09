@@ -53,7 +53,7 @@ export function Admin() {
     <>
       <h1>Admin · {config().group.name}</h1>
       <section className="card">
-        <h2>Cartillas</h2>
+        <h2>Loyalty cards</h2>
         <ul>
           {loyaltyCards?.map((p) => (
             <li key={p.id}>
@@ -75,7 +75,7 @@ export function Admin() {
           <input name="stampImage" placeholder="Espeto (p.ej. espeto_2028.png)" />
           <input name="coverImage" placeholder="Exterior (p.ej. cartilla_2028_exterior.png)" />
           <input name="interiorImage" placeholder="Interior (p.ej. cartilla_2028_interior.png)" />
-          <button>Crear cartilla</button>
+          <button>Crear loyalty card</button>
         </form>
       </section>
       {selected && <LoyaltyCardDetail loyaltyCard={selected} />}
