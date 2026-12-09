@@ -41,7 +41,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: aws-actions/configure-aws-credentials@v5
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ inputs.region || vars.AWS_REGION || 'eu-west-1' }}
