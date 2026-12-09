@@ -1,6 +1,6 @@
 # Reviews are requested from each service's author.
 /services/website/        @hugojm
 /services/attendee-api/   @hugojm
-/services/passport-*/     @makinaone
+/services/loyalty-card-*/     @makinaone
 /packages/web-common/     @makinaone
 /groups/                  @makinaone

@@ -8,7 +8,7 @@ export interface ServiceApp {
   /** Folder inside groups/ (UG_GROUP). */
   groupFolder: string;
   env: Environment;
-  /** Stack id: UgPlatform-<group>-<Service>, e.g. UgPlatform-malaga-PassportApi */
+  /** Stack id: UgPlatform-<group>-<Service>, e.g. UgPlatform-malaga-LoyaltyCardApi */
   stackId: string;
   tag: (scope: import('constructs').IConstruct) => void;
 }

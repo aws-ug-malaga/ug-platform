@@ -11,7 +11,7 @@
     "plural": "stamps",
     "emoji": "⭐"
   },
-  "passport": {
+  "loyaltyCard": {
     "slots": 6,
     "prizeSlots": [
       3,
@@ -30,9 +30,9 @@
     "font": "system-ui, sans-serif",
     "logo": "logo.svg",
     "stampImage": "stamp_2027.png",
-    "passportCover": "passport_2027_exterior.png",
-    "passportInterior": "passport_2027_interior.png",
-    "passportLayout": {
+    "loyaltyCardCover": "loyalty_card_2027_exterior.png",
+    "loyaltyCardInterior": "loyalty_card_2027_interior.png",
+    "loyaltyCardLayout": {
       "aspect": 1.419,
       "slots": [
         [

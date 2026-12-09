@@ -3,7 +3,7 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Runtime config, theme, API client, translations and the 3D passport, shared by passport-app and passport-admin.",
+  "description": "Runtime config, theme, API client, translations and the 3D loyalty card, shared by loyalty-card-app and loyalty-card-admin.",
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme.css",

@@ -10,7 +10,7 @@
     "plural": "espetos",
     "emoji": "🐟"
   },
-  "passport": {
+  "loyaltyCard": {
     "slots": 7,
     "prizeSlots": [
       4,
@@ -29,9 +29,9 @@
     "font": "'Press Start 2P', ui-monospace, monospace",
     "logo": "boqui.png",
     "stampImage": "espeto_2027.png",
-    "passportCover": "pasaporte_2027_exterior.png",
-    "passportInterior": "pasaporte_2027_interior.png",
-    "passportLayout": {
+    "loyaltyCardCover": "cartilla_2027_exterior.png",
+    "loyaltyCardInterior": "cartilla_2027_interior.png",
+    "loyaltyCardLayout": {
       "aspect": 1.419,
       "slots": [
         [

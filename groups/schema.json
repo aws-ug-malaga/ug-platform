@@ -9,7 +9,7 @@
     "name",
     "locale",
     "stamp",
-    "passport",
+    "loyaltyCard",
     "theme"
   ],
   "additionalProperties": false,
@@ -67,9 +67,9 @@
         }
       }
     },
-    "passport": {
+    "loyaltyCard": {
       "type": "object",
-      "description": "Defaults for new passports. Organisers can override them per passport in the admin panel.",
+      "description": "Defaults for new loyalty cards. Organisers can override them per loyalty card in the admin panel.",
       "required": [
         "slots",
         "prizeSlots"
@@ -148,18 +148,18 @@
           "type": "string",
           "description": "Default stamp image inside assets/. Per-year images can be uploaded in the admin panel."
         },
-        "passportCover": {
+        "loyaltyCardCover": {
           "type": "string",
-          "description": "Passport outside, as ONE image of the open spread: left half = back cover, right half = front cover. Inside the group's assets/."
+          "description": "Loyalty card outside, as ONE image of the open spread: left half = back cover, right half = front cover. Inside the group's assets/."
         },
-        "passportInterior": {
+        "loyaltyCardInterior": {
           "type": "string",
-          "description": "Passport inside, as ONE image of the open spread: left page + right page. Inside the group's assets/."
+          "description": "Loyalty card inside, as ONE image of the open spread: left page + right page. Inside the group's assets/."
         },
-        "passportLayout": {
+        "loyaltyCardLayout": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Where the slots are on passportInterior, so the 3D viewer can stick the member's stamps on them. Without it the app draws its own slots.",
+          "description": "Where the slots are on loyaltyCardInterior, so the 3D viewer can stick the member's stamps on them. Without it the app draws its own slots.",
           "required": [
             "aspect",
             "slots"
@@ -205,7 +205,7 @@
         },
         "domainName": {
           "type": "string",
-          "description": "Optional custom domain, e.g. pasaporte.awsugmalaga.es. Needs a Route 53 hosted zone."
+          "description": "Optional custom domain, e.g. cartilla.awsugmalaga.es. Needs a Route 53 hosted zone."
         },
         "hostedZoneName": {
           "type": "string"

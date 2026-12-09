@@ -1,6 +1,6 @@
 ug-platform
 Copyright 2026 AWS User Group Málaga and contributors
-Passport services: Fer (https://github.com/makinaone)
+Loyalty card services: Fer (https://github.com/makinaone)
 Website and attendee API: Hugo (https://github.com/hugojm)
 
 The source code in this repository is licensed under the Apache License,
@@ -9,7 +9,7 @@ which are licensed under the MIT License (see the LICENSE file in each).
 The logo and Boqui artwork in services/website/site/assets/ belong to the
 group and are not covered by either licence.
 
-The artwork in groups/malaga/ (the "espeto" stickers and the passport
+The artwork in groups/malaga/ (the "espeto" stickers and the loyalty card
 designs) is licensed under Creative Commons
 Attribution-NonCommercial-ShareAlike 4.0 International (see LICENSE-ART).
 It is NOT covered by the Apache License.

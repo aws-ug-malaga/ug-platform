@@ -10,12 +10,12 @@ or destroyed without touching the others.
                          ┌─────────────── platform-core ───────────────┐
                          │  EventBridge bus ug-platform-<group>, budget │
                          └───────▲──────────────────────────────────────┘
-                                 │ events (Passport Joined, Stamp Claimed, Prize Earned, Prize Delivered)
- passport-app ──┐                │
- (member PWA)   ├── HTTPS ──▶ passport-api ──▶ DynamoDB, Secrets Manager
- passport-admin ┘    JWT          │
+                                 │ events (Loyalty Card Joined, Stamp Claimed, Prize Earned, Prize Delivered)
+ loyalty-card-app ──┐                │
+ (member PWA)   ├── HTTPS ──▶ loyalty-card-api ──▶ DynamoDB, Secrets Manager
+ loyalty-card-admin ┘    JWT          │
  (organisers)        ▲            │ JWT authorizer
-                     └──────── passport-identity (Cognito)
+                     └──────── loyalty-card-identity (Cognito)
 
  website (static site, Meetup sync, contact form) ──▶ attendee-api (awsugm CLI)
 ```
@@ -23,10 +23,10 @@ or destroyed without touching the others.
 | Service | What | Stack | Region |
 | --- | --- | --- | --- |
 | `platform-core` | Event bus and cost alarm for a group; GitHub OIDC deploy role (once per account) | `UgPlatform-<group>-PlatformCore`, `UgPlatformGithubDeploy` | group's |
-| `passport-identity` | Member accounts (Cognito user pool, `organizers` group) | `UgPlatform-<group>-PassportIdentity` | group's |
-| `passport-api` | Passports, events, stamps, prizes (HTTP API, 2 Lambdas, DynamoDB) | `UgPlatform-<group>-PassportApi` | group's |
-| `passport-app` | Member PWA with the 3D passport (S3 + CloudFront) | `UgPlatform-<group>-PassportApp` | group's |
-| `passport-admin` | Organisers panel (S3 + CloudFront) | `UgPlatform-<group>-PassportAdmin` | group's |
+| `loyalty-card-identity` | Member accounts (Cognito user pool, `organizers` group) | `UgPlatform-<group>-LoyaltyCardIdentity` | group's |
+| `loyalty-card-api` | Loyalty cards, events, stamps, prizes (HTTP API, 2 Lambdas, DynamoDB) | `UgPlatform-<group>-LoyaltyCardApi` | group's |
+| `loyalty-card-app` | Member PWA with the 3D loyalty card (S3 + CloudFront) | `UgPlatform-<group>-LoyaltyCardApp` | group's |
+| `loyalty-card-admin` | Organisers panel (S3 + CloudFront) | `UgPlatform-<group>-LoyaltyCardAdmin` | group's |
 | `website` | Public website of AWS UG Málaga (static page, Meetup sync, contact form) | `AwsUgMalagaSite` | us-east-1 |
 | `attendee-api` | API for the `awsugm` CLI: meetups, live Q&A, raffles, talk proposals | `AwsUgMalagaApi` | us-east-1 |
 
@@ -38,7 +38,7 @@ keep the stack names they had in their original repository.
 
 1. **No shared code at run time except `packages/contracts`.** Services don't
    import each other. `packages/cdk-common` (infrastructure helpers) and
-   `packages/web-common` (browser code for the two passport apps) are libraries,
+   `packages/web-common` (browser code for the two loyalty card apps) are libraries,
    not services.
 2. **Find each other through SSM Parameter Store**, never through
    CloudFormation exports (exports lock stacks together and block updates).
@@ -58,13 +58,13 @@ keep the stack names they had in their original repository.
 Parameters must exist before a stack that reads them is deployed:
 
 1. `platform-core`
-2. `passport-identity`
-3. `passport-api`
-4. `passport-app` and `passport-admin` (any order)
+2. `loyalty-card-identity`
+3. `loyalty-card-api`
+4. `loyalty-card-app` and `loyalty-card-admin` (any order)
 
-`passport-api` reads `passport-app`'s URL at **run time** (for join and NFC
+`loyalty-card-api` reads `loyalty-card-app`'s URL at **run time** (for join and NFC
 links), so there is no cycle. After the first time, deploy any service alone.
-`website` and `attendee-api` don't depend on the passport services.
+`website` and `attendee-api` don't depend on the loyalty card services.
 
 ## Adding a service
 
@@ -72,11 +72,11 @@ links), so there is no cycle. After the first time, deploy any service alone.
    `cdk.json`, `bin/app.ts` using `serviceApp('<name>')` from
    `@ug-platform/cdk-common`, and tests.
 2. Add the name to `ServiceName` and its parameters to `PARAMS` in
-   `packages/contracts`. New events go in `PassportEvents` (or a new map with
+   `packages/contracts`. New events go in `LoyaltyCardEvents` (or a new map with
    its own `EVENT_SOURCE`).
 3. Copy a `.github/workflows/deploy-<service>.yml` and change the name and paths.
 4. Add it to the synth step of `.github/workflows/ci.yml` and to the table above.
 
-Ideas that fit: a Meetup → passport bridge (open the activation window when a
+Ideas that fit: a Meetup → loyalty card bridge (open the activation window when a
 meetup starts), an email service listening to `Prize Earned`, an MCP server on
 top of `attendee-api`.
