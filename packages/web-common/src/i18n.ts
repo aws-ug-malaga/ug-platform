@@ -25,7 +25,7 @@ const strings = {
     close: 'Cerrar',
     flip: 'Dar la vuelta',
     reset: 'Recolocar',
-    hint3d: 'Toca para abrirlo. Arrastra para girarlo.',
+    hint3d: 'Toca para abrirla. Arrastra para girarla.',
     allLoyaltyCards: 'Todas mis cartillas',
     previous: 'Anterior',
     next: 'Siguiente',
