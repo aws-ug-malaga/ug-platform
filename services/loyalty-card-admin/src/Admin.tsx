@@ -619,13 +619,29 @@ function Members(p: {
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<MemberDetail>();
   const [error, setError] = useState<string>();
+  const [adding, setAdding] = useState(false);
+  const [reload, setReload] = useState(0);
   const prizeSlots = Object.keys(loyaltyCard.prizes ?? {}).map(Number);
 
   useEffect(() => {
     api<{ members: Member[] }>('GET', base).then((r) =>
       setMembers([...r.members].sort((a, b) => b.total - a.total || memberName(a).localeCompare(memberName(b)))),
     );
-  }, [loyaltyCard.id, p.version]);
+  }, [loyaltyCard.id, p.version, reload]);
+
+  const removeMember = async (m: Member) => {
+    if (!window.confirm(`¿Quitar la cartilla "${loyaltyCard.name}" a ${memberName(m)}? Se borran sus ${m.total} sellos y sus premios de esta cartilla.`))
+      return;
+    setError(undefined);
+    try {
+      await api('DELETE', `${base}/${m.userId}`);
+      p.onSelect(undefined);
+      setDetail(undefined);
+      p.onChanged();
+    } catch (err) {
+      setError(err instanceof ApiError ? `Error: ${err.code}` : String(err));
+    }
+  };
 
   const open = async (m: Member) => {
     setError(undefined);
@@ -656,7 +672,23 @@ function Members(p: {
   const shown = members?.filter((m) => !q || memberName(m).toLowerCase().includes(q) || m.userEmail?.toLowerCase().includes(q));
 
   return (
-    <Panel title={`Miembros${members ? ` (${members.length})` : ''}`}>
+    <Panel
+      title={`Miembros${members ? ` (${members.length})` : ''}`}
+      aside={
+        <button className="small" onClick={() => setAdding((v) => !v)}>
+          {adding ? 'Cancelar' : '+ Dar cartilla'}
+        </button>
+      }
+    >
+      {adding && (
+        <AddMember
+          isMember={(id) => !!members?.some((m) => m.userId === id)}
+          onAdd={async (u) => {
+            await api('POST', base, { userId: u.userId, userEmail: u.userEmail });
+            setReload((v) => v + 1);
+          }}
+        />
+      )}
       {members && members.length > 5 && (
         <input className="members-search" placeholder="Buscar por nombre o email" value={query} onChange={(e) => setQuery(e.target.value)} />
       )}
@@ -710,6 +742,11 @@ function Members(p: {
                         />
                       )}
                       {error && <p className="notice error">{error}</p>}
+                      <div className="member-remove">
+                        <button className="small danger" onClick={() => removeMember(m)}>
+                          Quitar la cartilla
+                        </button>
+                      </div>
                     </>
                   )}
                 </div>
@@ -719,6 +756,61 @@ function Members(p: {
         })}
       </ul>
     </Panel>
+  );
+}
+
+/** Find a registered member by email and give them this loyalty card, without the join QR. */
+function AddMember({ isMember, onAdd }: { isMember: (userId: string) => boolean; onAdd: (u: Member) => Promise<void> }) {
+  const [q, setQ] = useState('');
+  const [users, setUsers] = useState<Member[]>();
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState<string>();
+  useEffect(() => {
+    if (q.trim().length < 2) return setUsers(undefined);
+    const t = setTimeout(() => {
+      api<{ users: Member[] }>('GET', `/admin/users?q=${encodeURIComponent(q.trim())}`)
+        .then((r) => setUsers(r.users))
+        .catch((e: ApiError) => setError(`Error: ${e.code}`));
+    }, 300);
+    return () => clearTimeout(t);
+  }, [q]);
+  return (
+    <div className="add-member">
+      <span className="adm-kicker">Dar la cartilla a alguien registrado</span>
+      <input autoFocus placeholder="Empieza a escribir su email" value={q} onChange={(e) => setQ(e.target.value)} />
+      {users?.length === 0 && <p className="adm-muted">Nadie con ese email. Tiene que haberse registrado en la app antes.</p>}
+      <ul className="user-results">
+        {users?.map((u) => {
+          const already = isMember(u.userId);
+          return (
+            <li key={u.userId}>
+              <span className="ev-text">
+                <strong>{u.username ?? u.userEmail}</strong>
+                {u.username && <span className="adm-muted">{u.userEmail}</span>}
+              </span>
+              <button
+                className="small"
+                disabled={already || busy === u.userId}
+                onClick={async () => {
+                  setBusy(u.userId);
+                  setError(undefined);
+                  try {
+                    await onAdd({ ...u, total: 0 });
+                  } catch (err) {
+                    setError(err instanceof ApiError ? `Error: ${err.code}` : String(err));
+                  } finally {
+                    setBusy(undefined);
+                  }
+                }}
+              >
+                {already ? 'Ya la tiene' : 'Dar cartilla'}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {error && <p className="notice error">{error}</p>}
+    </div>
   );
 }
 

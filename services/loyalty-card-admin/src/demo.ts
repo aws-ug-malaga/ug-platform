@@ -41,6 +41,8 @@ export function installDemoBackend(): void {
     ['u2', 'luis@example.org'],
     ['u3', 'marta@example.org'],
     ['u4', 'javi@example.org'],
+    ['u5', 'laura@example.org'],
+    ['u6', 'lucas@example.org'],
   ] as const;
   const stamps: Record<string, Record<string, Stamp[]>> = { 'espetos-2027': {}, 'community-day-2027': {} };
   const s = (eventId: string, eventName: string, claimedAt: string): Stamp => ({ eventId, eventName, claimedAt });
@@ -103,8 +105,25 @@ export function installDemoBackend(): void {
       return ok({});
     }
     if ((m = path.match(/^\/admin\/events\/([^/]+)\/tag-link$/))) return ok({ url: `https://app.example.org/c?t=demo-${m[1]}` });
-    if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members$/))) return ok({ members: memberList(m[1]!) });
-    if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members\/([^/]+)$/))) return ok(memberDetail(m[1]!, m[2]!));
+    if (path === '/admin/users') {
+      const q = (url.searchParams.get('q') ?? '').toLowerCase();
+      return ok({ users: people.filter(([, e]) => e.startsWith(q)).map(([userId, userEmail]) => ({ userId, userEmail })) });
+    }
+    if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members$/))) {
+      if (method === 'POST') {
+        (stamps[m[1]!] ??= {})[body.userId] ??= [];
+        return ok({ joined: true }, 201);
+      }
+      return ok({ members: memberList(m[1]!) });
+    }
+    if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members\/([^/]+)$/))) {
+      if (method === 'DELETE') {
+        delete stamps[m[1]!]![m[2]!];
+        prizes = prizes.filter((p) => !(p.loyaltyCardId === m![1] && p.userId === m![2]));
+        return ok({});
+      }
+      return ok(memberDetail(m[1]!, m[2]!));
+    }
     if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/members\/([^/]+)\/stamps$/))) {
       const list = (stamps[m[1]!]![m[2]!] ??= []);
       const eventId = body.eventId ?? `manual-${Date.now().toString(36)}`;

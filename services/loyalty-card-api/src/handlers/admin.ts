@@ -1,6 +1,7 @@
 import { parseLoyaltyCardStyle, parseStampStyle, StyleError } from '@ug-platform/contracts';
+import { CognitoIdentityProviderClient, ListUsersCommand } from '@aws-sdk/client-cognito-identity-provider';
 import { TransactionCanceledException } from '@aws-sdk/client-dynamodb';
-import { DeleteCommand, GetCommand, PutCommand, QueryCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { BatchWriteCommand, DeleteCommand, GetCommand, PutCommand, QueryCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { pendingPrizeToDrop, planClaim, planUnstamp } from '../claim.js';
 import { appUrl, ddb, env, publish, tokenKey } from '../aws.js';
 import { fail, groups, json, ORGANIZERS_GROUP, parseBody, type ApiEvent, type ApiResult } from '../http.js';
@@ -21,6 +22,9 @@ import { signToken } from '../tokens.js';
  *   GET  /admin/loyalty-cards/{id}/prizes        pending prizes, with names
  *   POST /admin/prizes/deliver               { userId, loyaltyCardId, slot }
  *   GET  /admin/loyalty-cards/{id}/members       members who joined, with their total
+ *   POST /admin/loyalty-cards/{id}/members       { userId, userEmail? } give the loyalty card (no QR needed)
+ *   DELETE /admin/loyalty-cards/{id}/members/{userId}             take it away, with its stamps and prizes
+ *   GET  /admin/users?q=<email start>            registered members, to give them a loyalty card
  *   GET  /admin/loyalty-cards/{id}/members/{userId}               their stamps and prizes
  *   POST /admin/loyalty-cards/{id}/members/{userId}/stamps        { eventId?, eventName?, claimedAt? } give a stamp
  *   POST /admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId}   { claimedAt } change its date
@@ -53,6 +57,12 @@ export async function handler(event: ApiEvent): Promise<ApiResult> {
         return await deliverPrize(event);
       case 'GET /admin/loyalty-cards/{id}/members':
         return await listMembers(id);
+      case 'POST /admin/loyalty-cards/{id}/members':
+        return await addMember(id, event);
+      case 'DELETE /admin/loyalty-cards/{id}/members/{userId}':
+        return await removeMember(id, memberId);
+      case 'GET /admin/users':
+        return await findUsers(event.queryStringParameters?.q ?? '');
       case 'GET /admin/loyalty-cards/{id}/members/{userId}':
         return await getMember(id, memberId);
       case 'POST /admin/loyalty-cards/{id}/members/{userId}/stamps':
@@ -196,6 +206,69 @@ async function listMembers(loyaltyCardId: string): Promise<ApiResult> {
       joinedAt: e.joinedAt as string | undefined,
     }));
   return json(200, { members });
+}
+
+const cognito = new CognitoIdentityProviderClient({});
+
+/** Registered members whose email starts with q (Cognito ListUsers, at most 20). */
+async function findUsers(q: string): Promise<ApiResult> {
+  const query = q.trim().toLowerCase().replace(/["\\]/g, '');
+  if (query.length < 2) return json(200, { users: [] });
+  const res = await cognito.send(
+    new ListUsersCommand({ UserPoolId: env.userPoolId, Filter: `email ^= "${query}"`, Limit: 20 }),
+  );
+  const attr = (u: NonNullable<typeof res.Users>[number], name: string) => u.Attributes?.find((a) => a.Name === name)?.Value;
+  const users = (res.Users ?? [])
+    .map((u) => ({ userId: attr(u, 'sub') ?? '', userEmail: attr(u, 'email'), username: attr(u, 'preferred_username') }))
+    .filter((u) => u.userId);
+  return json(200, { users });
+}
+
+/** Give a loyalty card to a registered member, as if they had scanned the join QR. */
+async function addMember(loyaltyCardId: string, event: ApiEvent): Promise<ApiResult> {
+  const b = parseBody<{ userId?: string; userEmail?: string }>(event);
+  if (!b?.userId || !/^[0-9a-zA-Z-]{8,64}$/.test(b.userId)) return fail(400, 'invalid-member');
+  const loyaltyCard = await ddb.send(new GetCommand({ TableName: env.table, Key: keys.loyaltyCard(loyaltyCardId) }));
+  if (!loyaltyCard.Item) return fail(404, 'loyalty-card-not-found');
+  const now = new Date().toISOString();
+  await ddb.send(
+    new PutCommand({
+      TableName: env.table,
+      Item: {
+        ...keys.enrollment(b.userId, loyaltyCardId),
+        ...keys.enrollmentIndex(loyaltyCardId, b.userId),
+        type: 'enrollment',
+        loyaltyCardId,
+        userEmail: b.userEmail,
+        total: 0,
+        joinedAt: now,
+        byOrganizer: true,
+      },
+      ConditionExpression: 'attribute_not_exists(PK)',
+    }),
+  );
+  await publish('Loyalty Card Joined', { groupId: env.groupId, loyaltyCardId, userId: b.userId, at: now });
+  return json(201, { userId: b.userId, joined: true });
+}
+
+/** Take a loyalty card away from a member: the enrollment, its stamps and its prizes. */
+async function removeMember(loyaltyCardId: string, userId: string): Promise<ApiResult> {
+  const res = await ddb.send(
+    new QueryCommand({
+      TableName: env.table,
+      KeyConditionExpression: 'PK = :pk',
+      ExpressionAttributeValues: { ':pk': keys.user(userId) },
+    }),
+  );
+  const items = (res.Items ?? []).filter(
+    (i) => i.loyaltyCardId === loyaltyCardId && ['enrollment', 'stamp', 'prize'].includes(i.type),
+  );
+  if (!items.some((i) => i.type === 'enrollment')) return fail(404, 'member-not-found');
+  for (let i = 0; i < items.length; i += 25) {
+    const batch = items.slice(i, i + 25).map((it) => ({ DeleteRequest: { Key: { PK: it.PK, SK: it.SK } } }));
+    await ddb.send(new BatchWriteCommand({ RequestItems: { [env.table]: batch } }));
+  }
+  return json(200, { removed: items.length });
 }
 
 async function memberItems(loyaltyCardId: string, userId: string) {

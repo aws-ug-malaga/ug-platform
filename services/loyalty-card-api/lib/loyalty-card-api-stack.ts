@@ -107,7 +107,11 @@ export class LoyaltyCardApiStack extends Stack {
     };
     const srcDir = join(SERVICE_ROOT, 'src', 'handlers');
     const memberFn = new nodejs.NodejsFunction(this, 'MemberFn', { ...lambdaDefaults, entry: join(srcDir, 'member.ts') });
-    const adminFn = new nodejs.NodejsFunction(this, 'AdminFn', { ...lambdaDefaults, entry: join(srcDir, 'admin.ts') });
+    const adminFn = new nodejs.NodejsFunction(this, 'AdminFn', {
+      ...lambdaDefaults,
+      entry: join(srcDir, 'admin.ts'),
+      environment: { ...lambdaDefaults.environment, USER_POOL_ID: userPool.userPoolId },
+    });
     for (const fn of [memberFn, adminFn]) {
       table.grantReadWriteData(fn);
       tokenSecret.grantRead(fn);
@@ -119,6 +123,8 @@ export class LoyaltyCardApiStack extends Stack {
         resources: [`arn:${this.partition}:ssm:${this.region}:${this.account}:parameter${appUrlParam}`],
       }),
     );
+    // Organisers look up registered members by email to give them a loyalty card.
+    adminFn.addToRolePolicy(new iam.PolicyStatement({ actions: ['cognito-idp:ListUsers'], resources: [userPool.userPoolArn] }));
 
     // ---------- API ----------
     const api = new apigw.HttpApi(this, 'Api', {
@@ -156,6 +162,9 @@ export class LoyaltyCardApiStack extends Stack {
     route(apigw.HttpMethod.GET, '/admin/loyalty-cards/{id}/prizes', admin);
     route(apigw.HttpMethod.POST, '/admin/prizes/deliver', admin);
     route(apigw.HttpMethod.GET, '/admin/loyalty-cards/{id}/members', admin);
+    route(apigw.HttpMethod.POST, '/admin/loyalty-cards/{id}/members', admin);
+    route(apigw.HttpMethod.DELETE, '/admin/loyalty-cards/{id}/members/{userId}', admin);
+    route(apigw.HttpMethod.GET, '/admin/users', admin);
     route(apigw.HttpMethod.GET, '/admin/loyalty-cards/{id}/members/{userId}', admin);
     route(apigw.HttpMethod.POST, '/admin/loyalty-cards/{id}/members/{userId}/stamps', admin);
     route(apigw.HttpMethod.POST, '/admin/loyalty-cards/{id}/members/{userId}/stamps/{eventId}', admin);
