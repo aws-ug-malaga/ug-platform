@@ -11,6 +11,14 @@ describe.each(['example', 'malaga'])('IdentityStack (%s)', (folder) => {
   it('creates the organizers group', () => {
     t.hasResourceProperties('AWS::Cognito::UserPoolGroup', { GroupName: 'organizers' });
   });
+  it('lets members pick any username and also sign in with their email', () => {
+    t.hasResourceProperties('AWS::Cognito::UserPool', {
+      AliasAttributes: ['email'],
+      UsernameConfiguration: { CaseSensitive: false },
+    });
+    const [pool] = Object.values(t.findResources('AWS::Cognito::UserPool'));
+    if (pool?.Properties.UsernameAttributes) throw new Error('username must not be forced to be the email');
+  });
   it('publishes the user pool for the other services', () => {
     t.hasResourceProperties('AWS::SSM::Parameter', { Name: `/ug-platform/${group.id}/loyalty-card-identity/user-pool-id` });
     t.hasResourceProperties('AWS::SSM::Parameter', { Name: `/ug-platform/${group.id}/loyalty-card-identity/web-client-id` });

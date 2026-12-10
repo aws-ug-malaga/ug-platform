@@ -3,14 +3,18 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Runtime config, theme, API client, translations and the 3D loyalty card, shared by loyalty-card-app and loyalty-card-admin.",
+  "description": "Runtime config, theme, loyalty card styles, API client, translations and the 3D loyalty card, shared by loyalty-card-app and loyalty-card-admin.",
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme.css",
-    "./vite": "./src/vite.ts"
+    "./vite": "./src/vite.ts",
+    "./demo/*": "./src/demo/*"
   },
   "peerDependencies": {
     "aws-amplify": "^6.0.0",
     "react": "^19.0.0"
+  },
+  "dependencies": {
+    "@ug-platform/contracts": "*"
   }
 }

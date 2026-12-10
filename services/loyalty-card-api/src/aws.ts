@@ -19,6 +19,8 @@ export const env = {
   joinLinkDays: Number(process.env.JOIN_LINK_DAYS ?? '1'),
   defaultPrizeSlots: (process.env.DEFAULT_PRIZE_SLOTS ?? '').split(',').filter(Boolean).map(Number),
   defaultSlots: Number(process.env.DEFAULT_SLOTS ?? '7'),
+  /** Cognito user pool, to find registered members by email (admin only). */
+  userPoolId: process.env.USER_POOL_ID ?? '',
 };
 
 const sm = new SecretsManagerClient({});

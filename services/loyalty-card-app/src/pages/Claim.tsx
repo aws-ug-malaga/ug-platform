@@ -24,9 +24,11 @@ export function Claim({ kind }: { kind: 'join' | 'stamp' }) {
   }, [kind, params]);
 
   return (
-    <>
+    <div className="app-claim">
       <p className="notice">{message ?? '…'}</p>
-      <Link to="/">{t('myLoyaltyCards')}</Link>
-    </>
+      <Link className="app-button" to="/">
+        {t('myLoyaltyCards')}
+      </Link>
+    </div>
   );
 }

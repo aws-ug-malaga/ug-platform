@@ -1,16 +1,11 @@
-import { useAuthenticator } from '@aws-amplify/ui-react';
-import { LoyaltyCard3D, LoyaltyCardShelf3D, api, assetUrl, config, t } from '@ug-platform/web-common';
-import { deleteUser } from 'aws-amplify/auth';
+import { LoyaltyCard3D, LoyaltyCardShelf3D, api, config, loyaltyCardLook, t, type LoyaltyCardDesign } from '@ug-platform/web-common';
 import { useEffect, useState } from 'react';
 
-export interface MyLoyaltyCard {
+export interface MyLoyaltyCard extends LoyaltyCardDesign {
   id: string;
   name?: string;
   year?: number;
   slots?: number;
-  stampImage?: string;
-  coverImage?: string;
-  interiorImage?: string;
   prizeSlots: number[];
   total: number;
   stamps: { eventId: string; eventName: string; claimedAt: string }[];
@@ -18,7 +13,6 @@ export interface MyLoyaltyCard {
 }
 
 export function Home() {
-  const { signOut } = useAuthenticator((ctx) => [ctx.user]);
   const [loyaltyCards, setLoyaltyCards] = useState<MyLoyaltyCard[]>();
 
   useEffect(() => {
@@ -27,20 +21,8 @@ export function Home() {
     );
   }, []);
 
-  async function removeAccount() {
-    if (!window.confirm(t('deleteAccount') + '?')) return;
-    await api('DELETE', '/me');
-    await deleteUser();
-  }
-
-  if (!loyaltyCards) return <p>…</p>;
-  return (
-    <>
-      <LoyaltyCardShelf loyaltyCards={loyaltyCards} />
-      <button onClick={signOut}>{t('signOut')}</button>{' '}
-      <button onClick={removeAccount}>{t('deleteAccount')}</button>
-    </>
-  );
+  if (!loyaltyCards) return <p className="app-loading">…</p>;
+  return <LoyaltyCardShelf loyaltyCards={loyaltyCards} />;
 }
 
 /** All the member's loyalty cards (every year and special ones), one of them in 3D. */
@@ -50,45 +32,56 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
   const theme = group.theme;
   const selected = loyaltyCards.find((p) => p.id === selectedId) ?? loyaltyCards[0];
 
-  if (!selected) return <p>{t('noLoyaltyCards')}</p>;
+  if (!selected) return <p className="notice">{t('noLoyaltyCards')}</p>;
 
   const stamps = [...selected.stamps].sort((a, b) => a.claimedAt.localeCompare(b.claimedAt));
   const pending = selected.prizes.filter((x) => x.status === 'pending').map((x) => x.slot);
-  // The theme layout matches the theme interior. A loyalty card with its own interior
-  // uses the same layout (keep the same print template across years).
-  const interior = selected.interiorImage ?? theme.loyaltyCardInterior;
+  // Its own style (CSS from the loyalty-card-art skill, uploaded in the admin panel) or the group's.
+  const look = loyaltyCardLook(selected, theme);
 
   return (
     <>
-      <h2>
-        {selected.name} · {selected.total}/{selected.slots ?? group.loyaltyCard.slots} {group.stamp.plural}
-      </h2>
-      {pending.length > 0 && <p className="notice">{t('prize')}</p>}
+      <div className="app-card-head">
+        <h1>{selected.name}</h1>
+        <p className="app-count">
+          <strong>
+            {selected.total}/{selected.slots ?? group.loyaltyCard.slots}
+          </strong>{' '}
+          {group.stamp.plural}
+        </p>
+        <Progress
+          total={selected.slots ?? group.loyaltyCard.slots}
+          done={selected.total}
+          prizeSlots={selected.prizeSlots}
+        />
+      </div>
+      {pending.length > 0 && <p className="notice prize">{t('prize')}</p>}
 
       <LoyaltyCard3D
         key={selected.id}
         title={selected.name ?? group.name}
         subtitle={selected.year ? String(selected.year) : undefined}
-        coverImage={assetUrl(selected.coverImage ?? theme.loyaltyCardCover)}
-        interiorImage={assetUrl(interior)}
-        layout={interior ? theme.loyaltyCardLayout : undefined}
-        slots={selected.slots ?? group.loyaltyCard.slots}
+        coverImage={look.coverImage}
+        interiorImage={look.interiorImage}
+        layout={look.layout}
+        slots={selected.slots ?? look.slots ?? group.loyaltyCard.slots}
         prizeSlots={selected.prizeSlots}
         stamps={stamps}
         pendingPrizeSlots={pending}
-        stampImage={assetUrl(selected.stampImage ?? theme.stampImage)}
+        stampImage={look.stampImage}
+        locale={group.locale}
         labels={{ open: t('open'), close: t('close'), flip: t('flip'), reset: t('reset'), hint: t('hint3d') }}
       />
 
       {loyaltyCards.length > 1 && (
-        <section>
-          <h3>{t('allLoyaltyCards')}</h3>
+        <section className="app-shelf">
+          <h2>{t('allLoyaltyCards')}</h2>
           <LoyaltyCardShelf3D
             items={loyaltyCards.map((p) => ({
               id: p.id,
               title: p.name ?? p.id,
               subtitle: p.year ? String(p.year) : undefined,
-              coverImage: assetUrl(p.coverImage ?? theme.loyaltyCardCover),
+              coverImage: loyaltyCardLook(p, theme).coverImage,
               count: p.total,
               total: p.slots ?? group.loyaltyCard.slots,
               prize: p.prizes.some((x) => x.status === 'pending'),
@@ -100,5 +93,16 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
         </section>
       )}
     </>
+  );
+}
+
+/** One square per slot: filled when stamped, a gift mark on prize slots. */
+function Progress({ total, done, prizeSlots }: { total: number; done: number; prizeSlots: number[] }) {
+  return (
+    <ol className="app-progress" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <li key={i} className={(i < done ? 'on' : '') + (prizeSlots.includes(i + 1) ? ' gift' : '')} />
+      ))}
+    </ol>
   );
 }

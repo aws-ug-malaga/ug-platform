@@ -21,7 +21,11 @@ export class IdentityStack extends Stack {
     const userPool = new cognito.UserPool(this, 'Users', {
       userPoolName: `${group.id}-loyalty-card`,
       selfSignUpEnabled: true,
-      signInAliases: { email: true },
+      // Free-form username chosen by each member; the email is also accepted to
+      // sign in and is where codes and password resets go. Changing this
+      // replaces the user pool, so only do it while it has no members.
+      signInAliases: { username: true, email: true },
+      signInCaseSensitive: false,
       autoVerify: { email: true },
       standardAttributes: { email: { required: true, mutable: true } },
       passwordPolicy: { minLength: 10, requireSymbols: false },
