@@ -1,6 +1,4 @@
-import { useAuthenticator } from '@aws-amplify/ui-react';
 import { LoyaltyCard3D, LoyaltyCardShelf3D, api, config, loyaltyCardLook, t, type LoyaltyCardDesign } from '@ug-platform/web-common';
-import { deleteUser } from 'aws-amplify/auth';
 import { useEffect, useState } from 'react';
 
 export interface MyLoyaltyCard extends LoyaltyCardDesign {
@@ -15,7 +13,6 @@ export interface MyLoyaltyCard extends LoyaltyCardDesign {
 }
 
 export function Home() {
-  const { signOut } = useAuthenticator((ctx) => [ctx.user]);
   const [loyaltyCards, setLoyaltyCards] = useState<MyLoyaltyCard[]>();
 
   useEffect(() => {
@@ -24,20 +21,8 @@ export function Home() {
     );
   }, []);
 
-  async function removeAccount() {
-    if (!window.confirm(t('deleteAccount') + '?')) return;
-    await api('DELETE', '/me');
-    await deleteUser();
-  }
-
-  if (!loyaltyCards) return <p>…</p>;
-  return (
-    <>
-      <LoyaltyCardShelf loyaltyCards={loyaltyCards} />
-      <button onClick={signOut}>{t('signOut')}</button>{' '}
-      <button onClick={removeAccount}>{t('deleteAccount')}</button>
-    </>
-  );
+  if (!loyaltyCards) return <p className="app-loading">…</p>;
+  return <LoyaltyCardShelf loyaltyCards={loyaltyCards} />;
 }
 
 /** All the member's loyalty cards (every year and special ones), one of them in 3D. */
@@ -47,7 +32,7 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
   const theme = group.theme;
   const selected = loyaltyCards.find((p) => p.id === selectedId) ?? loyaltyCards[0];
 
-  if (!selected) return <p>{t('noLoyaltyCards')}</p>;
+  if (!selected) return <p className="notice">{t('noLoyaltyCards')}</p>;
 
   const stamps = [...selected.stamps].sort((a, b) => a.claimedAt.localeCompare(b.claimedAt));
   const pending = selected.prizes.filter((x) => x.status === 'pending').map((x) => x.slot);
@@ -56,10 +41,21 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
 
   return (
     <>
-      <h2>
-        {selected.name} · {selected.total}/{selected.slots ?? group.loyaltyCard.slots} {group.stamp.plural}
-      </h2>
-      {pending.length > 0 && <p className="notice">{t('prize')}</p>}
+      <div className="app-card-head">
+        <h1>{selected.name}</h1>
+        <p className="app-count">
+          <strong>
+            {selected.total}/{selected.slots ?? group.loyaltyCard.slots}
+          </strong>{' '}
+          {group.stamp.plural}
+        </p>
+        <Progress
+          total={selected.slots ?? group.loyaltyCard.slots}
+          done={selected.total}
+          prizeSlots={selected.prizeSlots}
+        />
+      </div>
+      {pending.length > 0 && <p className="notice prize">{t('prize')}</p>}
 
       <LoyaltyCard3D
         key={selected.id}
@@ -78,8 +74,8 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
       />
 
       {loyaltyCards.length > 1 && (
-        <section>
-          <h3>{t('allLoyaltyCards')}</h3>
+        <section className="app-shelf">
+          <h2>{t('allLoyaltyCards')}</h2>
           <LoyaltyCardShelf3D
             items={loyaltyCards.map((p) => ({
               id: p.id,
@@ -97,5 +93,16 @@ export function LoyaltyCardShelf({ loyaltyCards }: { loyaltyCards: MyLoyaltyCard
         </section>
       )}
     </>
+  );
+}
+
+/** One square per slot: filled when stamped, a gift mark on prize slots. */
+function Progress({ total, done, prizeSlots }: { total: number; done: number; prizeSlots: number[] }) {
+  return (
+    <ol className="app-progress" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <li key={i} className={(i < done ? 'on' : '') + (prizeSlots.includes(i + 1) ? ' gift' : '')} />
+      ))}
+    </ol>
   );
 }

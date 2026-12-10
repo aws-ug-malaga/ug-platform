@@ -1,0 +1,190 @@
+/*
+ * Attendee app. Same pixel-art look as the organiser panel and the printed
+ * loyalty card: square corners, thick borders, hard shadows, the group's colours
+ * (theme.colors in group.json) and its font (theme.font) for titles.
+ * Mobile first: most people open it from a QR code or an NFC tag.
+ */
+@import '@fontsource/press-start-2p/latin-400.css';
+
+:root {
+  --app-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-title: var(--font, var(--app-body));
+  --app-line: color-mix(in srgb, var(--color-text) 18%, transparent);
+  --app-muted: color-mix(in srgb, var(--color-text) 62%, transparent);
+  --app-shadow: 4px 4px 0 0 #000;
+  --app-px: 3px;
+
+  /* Amplify Authenticator in the same style */
+  --amplify-radii-small: 0;
+  --amplify-radii-medium: 0;
+  --amplify-radii-large: 0;
+  --amplify-fonts-default-variable: var(--app-body);
+  --amplify-fonts-default-static: var(--app-body);
+  --amplify-colors-background-secondary: var(--color-background);
+  --amplify-colors-font-secondary: var(--app-muted);
+  --amplify-colors-font-interactive: var(--color-accent);
+  --amplify-colors-border-primary: var(--app-line);
+  --amplify-components-authenticator-router-border-width: var(--app-px);
+  --amplify-components-authenticator-router-border-color: #000;
+  --amplify-components-authenticator-router-box-shadow: var(--app-shadow);
+  --amplify-components-button-primary-color: var(--color-surface);
+  --amplify-components-button-primary-hover-background-color: var(--color-primary);
+  --amplify-components-button-primary-hover-color: var(--color-surface);
+  --amplify-components-button-primary-focus-background-color: var(--color-primary);
+  --amplify-components-button-primary-active-background-color: var(--color-primary);
+  --amplify-components-fieldcontrol-color: var(--color-text);
+  --amplify-components-fieldcontrol-border-color: var(--app-line);
+  --amplify-components-fieldcontrol-focus-border-color: var(--color-accent);
+  --amplify-components-tabs-item-color: var(--app-muted);
+  --amplify-components-tabs-item-active-color: var(--color-primary);
+  --amplify-components-tabs-item-active-border-color: var(--color-primary);
+  --amplify-components-tabs-item-hover-color: var(--color-text);
+}
+
+body { font-family: var(--app-body); font-size: 16px; line-height: 1.5; }
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.app h1, .app h2, .app-brand strong, .app-count strong {
+  font-family: var(--app-title);
+  font-weight: normal;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.app-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: var(--color-surface);
+  border-bottom: var(--app-px) solid #000;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.app-brand { display: flex; align-items: center; gap: 0.6rem; min-width: 0; color: inherit; text-decoration: none; }
+.app-brand img { width: 36px; height: 36px; image-rendering: pixelated; object-fit: contain; }
+.app-brand strong { font-size: 0.7rem; }
+
+/* ---------------------------------------------------------------- buttons */
+
+.app :is(.app-top, .app-menu-panel, .p3d-controls, .shelf3d-nav) button, .app .app-button {
+  font: inherit;
+  font-weight: 600;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border: var(--app-px) solid #000;
+  box-shadow: var(--app-shadow);
+  border-radius: 0;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+.app :is(.app-top, .app-menu-panel, .p3d-controls, .shelf3d-nav) button:active, .app .app-button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 0 #000; }
+.app button:focus-visible, .app a:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.app :is(.app-top, .app-menu-panel, .p3d-controls, .shelf3d-nav) button:disabled { opacity: 0.6; cursor: wait; }
+.app button.danger { background: #e84850; color: #fff; }
+.app button.ghost { background: transparent; color: var(--color-text); border-color: var(--app-line); box-shadow: none; }
+
+/* ---------------------------------------------------------------- menu */
+
+.app-menu { position: relative; }
+.app .app-top .app-menu-button { padding: 0.45rem 0.55rem; background: var(--color-background); box-shadow: 3px 3px 0 0 #000; }
+.app .app-top .app-menu-button[aria-expanded='true'] { background: var(--color-primary); }
+.burger { display: grid; gap: 4px; width: 20px; }
+.burger i { display: block; height: 3px; background: var(--color-text); }
+.app-menu-button[aria-expanded='true'] .burger i { background: var(--color-surface); }
+.app-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: min(18rem, calc(100vw - 2rem));
+  background: var(--color-surface);
+  border: var(--app-px) solid #000;
+  box-shadow: var(--app-shadow);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.app-menu-who { margin: 0 0 0.2rem; padding-bottom: 0.6rem; border-bottom: 2px dashed var(--app-line); display: grid; font-size: 0.85rem; }
+.app-menu-who span { color: var(--app-muted); }
+.app-menu-who strong { overflow-wrap: anywhere; }
+.app .app-menu-panel > button { width: 100%; text-align: left; }
+.app .app-menu-panel button.danger-link {
+  background: transparent;
+  color: #ff7a80;
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: normal;
+  font-size: 0.9rem;
+  padding-inline: 0.2rem;
+}
+.app .app-menu-panel button.danger-link:hover { text-decoration: underline; }
+.app-menu-confirm { display: grid; gap: 0.6rem; }
+.app-menu-confirm p { margin: 0; font-size: 0.9rem; }
+
+/* ---------------------------------------------------------------- content */
+
+.app main.app-main { width: 100%; max-width: 40rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; box-sizing: border-box; }
+.app-loading { text-align: center; color: var(--app-muted); }
+.app-demo {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border: 2px solid #000;
+}
+
+.app-card-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.app-card-head h1 { font-size: clamp(0.9rem, 4vw, 1.2rem); }
+.app-count { margin: 0; color: var(--app-muted); white-space: nowrap; }
+.app-count strong { color: var(--color-primary); font-size: 0.9rem; }
+.app-progress { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.app-progress li {
+  flex: 1 1 0;
+  min-width: 14px;
+  max-width: 34px;
+  height: 14px;
+  background: var(--color-background);
+  border: 2px solid #000;
+  position: relative;
+}
+.app-progress li.on { background: var(--color-primary); }
+.app-progress li.gift { border-color: var(--color-accent); }
+.app-progress li.gift::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--color-accent);
+  clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%);
+}
+.app-progress li.gift.on::after { background: var(--color-surface); }
+
+.app .notice {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--color-surface);
+  border: var(--app-px) solid #000;
+  border-left: 8px solid var(--color-primary);
+  box-shadow: var(--app-shadow);
+}
+.app .notice.prize { border-left-color: var(--color-accent); font-weight: 600; }
+
+.app-shelf { margin-top: 2rem; padding-top: 1.25rem; border-top: var(--app-px) dashed var(--app-line); }
+.app-shelf h2 { font-size: 0.75rem; color: var(--color-primary); margin-bottom: 0.75rem; }
+
+.app-claim { display: grid; gap: 1rem; justify-items: start; }
+
+/* Authenticator card */
+.app .amplify-button--primary { border: var(--app-px) solid #000; box-shadow: var(--app-shadow); }
+.app .amplify-button--primary:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 0 #000; }
+.app [data-amplify-authenticator] [data-amplify-router] { background: var(--color-surface); }
+.app [data-amplify-authenticator] [data-amplify-container] { width: 100%; }

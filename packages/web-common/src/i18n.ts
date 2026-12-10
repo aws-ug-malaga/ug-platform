@@ -29,6 +29,11 @@ const strings = {
     allLoyaltyCards: 'Todas mis loyalty cards',
     previous: 'Anterior',
     next: 'Siguiente',
+    menu: 'Menú',
+    signedInAs: 'Has entrado como',
+    deleteConfirm: 'Se borrarán tu cuenta, tus loyalty cards y tus {stamps}. No se puede deshacer.',
+    deleteYes: 'Sí, borrar todo',
+    cancel: 'Cancelar',
   },
   en: {
     myLoyaltyCards: 'My loyalty cards',
@@ -54,6 +59,11 @@ const strings = {
     allLoyaltyCards: 'All my loyalty cards',
     previous: 'Previous',
     next: 'Next',
+    menu: 'Menu',
+    signedInAs: 'Signed in as',
+    deleteConfirm: 'Your account, loyalty cards and {stamps} will be deleted. This cannot be undone.',
+    deleteYes: 'Yes, delete everything',
+    cancel: 'Cancel',
   },
 } as const;
 

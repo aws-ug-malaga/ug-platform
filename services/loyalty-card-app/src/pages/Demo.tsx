@@ -82,7 +82,7 @@ export function Demo() {
   });
   return (
     <>
-      <p className="notice">Demo</p>
+      <p className="app-demo">Demo</p>
       <LoyaltyCardShelf loyaltyCards={list} />
     </>
   );
