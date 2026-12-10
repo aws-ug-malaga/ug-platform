@@ -298,3 +298,27 @@ body { font-family: var(--adm-body); font-size: 15px; line-height: 1.5; }
   .drops { grid-template-columns: minmax(0, 1fr); }
   .adm-brand strong { font-size: 0.65rem; }
 }
+
+/* ---------------------------------------------------------------- events and NFC */
+
+.adm-error { margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; border: 2px solid #e84850; color: #ff9aa0; font-size: 0.9rem; }
+.adm-ok { margin: 0; color: var(--color-primary); font-weight: 600; font-size: 0.9rem; }
+.adm-event-form { display: grid; gap: 0.75rem; }
+.adm-event-form > button { justify-self: start; }
+.adm .check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.9rem; cursor: pointer; }
+.adm .check input { width: auto; accent-color: var(--color-primary); }
+.ev-count { margin-left: 0.6rem; vertical-align: middle; font-family: var(--adm-body); }
+.pill-soon { border-color: var(--color-accent); color: var(--color-accent); }
+.events.is-past { opacity: 0.75; }
+.adm button.ev-past-toggle { margin-top: 0.75rem; }
+.nfc-box {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--color-background);
+  border: 2px dashed var(--color-accent);
+}
+.nfc-box p { margin: 0; }
+.nfc-help { font-size: 0.8rem; }
+.adm-link { color: var(--color-accent); font-weight: 600; align-self: center; }

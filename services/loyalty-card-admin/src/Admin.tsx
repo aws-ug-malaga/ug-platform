@@ -15,6 +15,7 @@ import {
   loyaltyCardLook,
   type LoyaltyCardDesign,
 } from '@ug-platform/web-common';
+import { Events, type Ev } from './Events';
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import './admin.css';
 
@@ -26,7 +27,6 @@ interface LoyaltyCard extends LoyaltyCardDesign {
   slots: number;
   prizes: Record<string, string>;
 }
-interface Ev { id: string; name: string; date: string; kind?: 'attendance' | 'activity'; open: boolean }
 interface Prize { userId: string; userEmail?: string; loyaltyCardId: string; slot: number; unlockedAt: string }
 
 const LABELS_3D = {
@@ -368,7 +368,6 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
   const [prizes, setPrizes] = useState<Prize[]>([]);
   const [link, setLink] = useState<{ label: string; url: string }>();
   const [copied, setCopied] = useState(false);
-  const [addingEvent, setAddingEvent] = useState(false);
   const [member, setMember] = useState<{ info: Member; detail?: MemberDetail }>();
   const [membersVersion, setMembersVersion] = useState(0);
   const base = `/admin/loyalty-cards/${loyaltyCard.id}`;
@@ -386,19 +385,6 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
   const showLink = (label: string, url: string) => {
     setCopied(false);
     setLink({ label, url });
-  };
-  async function createEvent(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const f = new FormData(form);
-    await api('POST', `${base}/events`, { id: f.get('id'), name: f.get('name'), date: f.get('date'), kind: f.get('kind') });
-    form.reset();
-    setAddingEvent(false);
-    load();
-  }
-  const toggle = async (ev: Ev) => {
-    await api('POST', `/admin/events/${ev.id}/window`, { open: !ev.open });
-    load();
   };
   const copy = async () => {
     if (!link) return;
@@ -449,70 +435,7 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
 
       <div className="adm-detail-grid">
         <div>
-          <Panel
-            title="Eventos"
-            aside={
-              <button className="small" onClick={() => setAddingEvent((v) => !v)}>
-                {addingEvent ? 'Cancelar' : '+ Evento'}
-              </button>
-            }
-          >
-            {addingEvent && (
-              <form className="fields adm-event-form" onSubmit={createEvent}>
-                <label>
-                  Nombre
-                  <input name="name" placeholder="Meetup de enero" required />
-                </label>
-                <label>
-                  Id
-                  <input name="id" placeholder="meetup-2027-01" required pattern="[a-z0-9-]{2,40}" />
-                </label>
-                <label>
-                  Fecha
-                  <input name="date" type="date" required />
-                </label>
-                <label>
-                  Tipo
-                  <select name="kind">
-                    <option value="attendance">Asistencia</option>
-                    <option value="activity">Actividad especial</option>
-                  </select>
-                </label>
-                <button>Crear evento</button>
-              </form>
-            )}
-            {events.length === 0 && !addingEvent && <p className="adm-muted">Todavía no hay eventos.</p>}
-            <ul className="events">
-              {events.map((ev) => (
-                <li key={ev.id} className={ev.open ? 'is-open' : ''}>
-                  <div className="ev-date">
-                    <strong>{ev.date.slice(8, 10)}</strong>
-                    <span>{monthShort(ev.date)}</span>
-                  </div>
-                  <div className="ev-text">
-                    <strong>{ev.name}</strong>
-                    <span className="adm-muted">{ev.kind === 'activity' ? 'Actividad especial' : 'Asistencia'}</span>
-                  </div>
-                  <span className={`pill ${ev.open ? 'pill-on' : ''}`}>{ev.open ? 'Abierta' : 'Cerrada'}</span>
-                  <div className="ev-actions">
-                    <button className={`small ${ev.open ? 'danger' : ''}`} onClick={() => toggle(ev)}>
-                      {ev.open ? 'Cerrar ventana' : 'Abrir ventana'}
-                    </button>
-                    <button
-                      className="small ghost"
-                      onClick={() =>
-                        api<{ url: string }>('GET', `/admin/events/${ev.id}/tag-link`).then((r) =>
-                          showLink(`URL para la etiqueta NFC · ${ev.name}`, r.url),
-                        )
-                      }
-                    >
-                      NFC
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Panel>
+          <Events loyaltyCardId={loyaltyCard.id} events={events} onChanged={load} />
 
           <Members
             loyaltyCard={loyaltyCard}
@@ -577,8 +500,6 @@ function LoyaltyCardDetail({ loyaltyCard }: { loyaltyCard: LoyaltyCard }) {
   );
 }
 
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const monthShort = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1] ?? ''} ${date.slice(0, 4)}`;
 
 // ---------------------------------------------------------------- members
 

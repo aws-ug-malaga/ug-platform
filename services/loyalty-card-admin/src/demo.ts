@@ -23,6 +23,7 @@ export function installDemoBackend(): void {
   ];
   const events: Record<string, Record<string, unknown>[]> = {
     'espetos-2027': [
+      { id: 'meetup-2026-11', name: 'Meetup de noviembre', date: '2026-11-18', kind: 'attendance', open: false },
       { id: 'meetup-2027-01', name: 'Meetup de enero', date: '2027-01-20', kind: 'attendance', open: false },
       { id: 'meetup-2027-02', name: 'Meetup de febrero', date: '2027-02-17', kind: 'attendance', open: true },
       { id: 'taller-cdk', name: 'Taller de CDK', date: '2027-03-10', kind: 'activity', open: false },
@@ -93,7 +94,11 @@ export function installDemoBackend(): void {
     }
     if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/events$/))) {
       const list = (events[m[1]!] ??= []);
-      if (method === 'POST') list.push({ ...body, open: false });
+      if (method === 'POST') {
+        if (!body.name || !body.date) return ok({ error: 'invalid-event' }, 400);
+        const slug = String(body.name).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        list.push({ ...body, id: body.id ?? `${slug}-${body.date}-${Math.random().toString(36).slice(2, 6)}`, open: false });
+      }
       return ok({ events: list });
     }
     if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/prizes$/)))
@@ -101,7 +106,12 @@ export function installDemoBackend(): void {
     if ((m = path.match(/^\/admin\/loyalty-cards\/([^/]+)\/join-link$/)))
       return ok({ url: `https://app.example.org/join?t=demo-${m[1]}` });
     if ((m = path.match(/^\/admin\/events\/([^/]+)\/window$/))) {
-      for (const list of Object.values(events)) for (const ev of list) if (ev.id === m[1]) ev.open = body.open;
+      for (const list of Object.values(events))
+        for (const ev of list)
+          if (ev.id === m[1]) {
+            ev.open = body.open;
+            if (!body.open) delete ev.windowStart, delete ev.windowEnd;
+          }
       return ok({});
     }
     if ((m = path.match(/^\/admin\/events\/([^/]+)\/tag-link$/))) return ok({ url: `https://app.example.org/c?t=demo-${m[1]}` });

@@ -68,6 +68,31 @@ export interface EventItem {
   windowEnd?: string;
 }
 
+/**
+ * Id for a new event: readable and unique across every loyalty card, because the
+ * id goes in the NFC tag URL. "Meetup de enero", 2027-01-20 -> meetup-de-enero-2027-01-20-k3f9
+ */
+export function newEventId(name: string, date: string, random = Math.random().toString(36).slice(2, 6)): string {
+  const slug = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 20)
+    .replace(/-+$/, '');
+  return [slug || 'event', date.slice(0, 10), random].join('-');
+}
+
+/** A scheduled window needs both ends, as ISO dates, start before end. */
+export function validWindow(start?: string, end?: string): boolean {
+  if (!start && !end) return true;
+  if (!start || !end) return false;
+  const a = Date.parse(start);
+  const b = Date.parse(end);
+  return Number.isFinite(a) && Number.isFinite(b) && a < b;
+}
+
 export function isWindowOpen(event: EventItem, now: Date): boolean {
   if (event.open) return true;
   if (event.windowStart && event.windowEnd) {

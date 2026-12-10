@@ -5,7 +5,7 @@ import { BatchWriteCommand, DeleteCommand, GetCommand, PutCommand, QueryCommand,
 import { pendingPrizeToDrop, planClaim, planUnstamp } from '../claim.js';
 import { appUrl, ddb, env, publish, tokenKey } from '../aws.js';
 import { fail, groups, json, ORGANIZERS_GROUP, parseBody, type ApiEvent, type ApiResult } from '../http.js';
-import { keys, type EventItem, type LoyaltyCardItem } from '../keys.js';
+import { keys, newEventId, validWindow, type EventItem, type LoyaltyCardItem } from '../keys.js';
 import { signToken } from '../tokens.js';
 
 /**
@@ -15,8 +15,8 @@ import { signToken } from '../tokens.js';
  *   GET  /admin/loyalty-cards
  *   POST /admin/loyalty-cards                    { id, name, year, kind, slots?, prizes?, cardStyle?, stampStyle? }
  *   GET  /admin/loyalty-cards/{id}/events
- *   POST /admin/loyalty-cards/{id}/events        { id, name, kind, date, windowStart?, windowEnd? }
- *   POST /admin/events/{id}/window           { open: boolean }
+ *   POST /admin/loyalty-cards/{id}/events        { name, kind, date, id?, windowStart?, windowEnd? }
+ *   POST /admin/events/{id}/window           { open: boolean }  open by hand, or close (also ends its schedule)
  *   GET  /admin/loyalty-cards/{id}/join-link     URL for the join QR (expires)
  *   GET  /admin/events/{id}/tag-link         URL to write on the NFC tags
  *   GET  /admin/loyalty-cards/{id}/prizes        pending prizes, with names
@@ -122,12 +122,15 @@ async function createLoyaltyCard(event: ApiEvent): Promise<ApiResult> {
 
 async function createEvent(loyaltyCardId: string, event: ApiEvent): Promise<ApiResult> {
   const b = parseBody<Partial<EventItem>>(event);
-  if (!b?.id || !ID.test(b.id) || !b.name || !b.date) return fail(400, 'invalid-event');
+  if (!b?.name?.trim() || !b.date || !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return fail(400, 'invalid-event');
+  if (b.id !== undefined && !ID.test(b.id)) return fail(400, 'invalid-event-id');
+  if (!validWindow(b.windowStart, b.windowEnd)) return fail(400, 'invalid-window');
   const item: EventItem = {
-    id: b.id,
+    // Generated when not given, so organisers never have to invent one.
+    id: b.id ?? newEventId(b.name, b.date),
     loyaltyCardId,
-    name: b.name,
-    kind: b.kind ?? 'attendance',
+    name: b.name.trim(),
+    kind: b.kind === 'activity' ? 'activity' : 'attendance',
     date: b.date,
     open: false,
     windowStart: b.windowStart,
@@ -150,7 +153,8 @@ async function setWindow(eventId: string, event: ApiEvent): Promise<ApiResult> {
     new UpdateCommand({
       TableName: env.table,
       Key: keys.event(eventId),
-      UpdateExpression: 'SET #open = :open',
+      // Closing also drops the schedule, so a closed event stays closed.
+      UpdateExpression: b.open ? 'SET #open = :open' : 'SET #open = :open REMOVE windowStart, windowEnd',
       ConditionExpression: 'attribute_exists(PK)',
       ExpressionAttributeNames: { '#open': 'open' },
       ExpressionAttributeValues: { ':open': b.open },
