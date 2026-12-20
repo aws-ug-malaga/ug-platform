@@ -29,8 +29,8 @@
     "@types/node": "^22.0.0",
     "@ug-platform/cdk-common": "*",
     "@ug-platform/contracts": "*",
-    "aws-cdk": "^2.1149.0",
-    "aws-cdk-lib": "^2.278.0",
+    "aws-cdk": "^2.1151.0",
+    "aws-cdk-lib": "^2.279.0",
     "constructs": "^10.8.1",
     "tsx": "^4.23.15",
     "vitest": "^5.1.2"
